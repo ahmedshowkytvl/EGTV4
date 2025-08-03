@@ -1,0 +1,119 @@
+Error creating package (alt endpoint): error: malformed array literal: ""[\"sadasd\"]""
+    at /home/runner/workspace/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async <anonymous> (/home/runner/workspace/node_modules/src/node-postgres/session.ts:104:19)
+    at async DatabaseStorage.createPackage (/home/runner/workspace/server/storage.ts:553:23)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:2545:26) {
+  length: 195,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: 'Array value must start with "{" or dimension information.',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "unnamed portal parameter $16 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'arrayfuncs.c',
+  line: '262',
+  routine: 'array_in'
+}
+Processed data that caused error: {
+  "title": "sadsadas",
+  "shortDescription": "\"Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit...\"",
+  "description": "",
+  "overview": "saxaadsssadsadsasadsasd",
+  "price": "999",
+  "discountType": "percentage",
+  "discountValue": 0,
+  "imageUrl": "https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=800",
+  "galleryUrls": [],
+  "destinationId": 3,
+  "category": "3",
+  "categoryId": 2,
+  "countryId": 22,
+  "cityId": 36,
+  "route": "OCT To April",
+  "itinerary": [
+    {
+      "day": 1,
+      "title": "sadasdas",
+      "description": "sadsa",
+      "image": ""
+    }
+  ],
+  "duration": 1,
+  "startDate": "2025-08-03T12:26:29.924Z",
+  "endDate": "2025-08-04T12:26:29.924Z",
+  "validUntil": "2026-02-03T12:26:29.924Z",
+  "idealFor": [],
+  "adultCount": 2,
+  "childrenCount": 0,
+  "infantCount": 0,
+  "maxGroupSize": 15,
+  "includedFeatures": [
+    "sadasd"
+  ],
+  "inclusions": [
+    "sadasd"
+  ],
+  "excludedFeatures": [
+    "zxsdsa"
+  ],
+  "excludedItems": [
+    "zxsdsa"
+  ],
+  "optionalExcursions": [],
+  "accommodationHighlights": [
+    {
+      "title": "sadsadas",
+      "description": "asdsadsa",
+      "icon": "Hotel"
+    }
+  ],
+  "whatToPack": [
+    {
+      "item": "sadsad",
+      "icon": "Luggage",
+      "tooltip": ""
+    },
+    {
+      "item": "ssad",
+      "icon": "suitcase",
+      "tooltip": ""
+    }
+  ],
+  "travelRoute": [],
+  "tourSelection": [],
+  "selectedTourIds": [],
+  "selectedHotels": [
+    5
+  ],
+  "rooms": [],
+  "transportation": "private_car",
+  "transportationPrice": "2323",
+  "transportationDetails": [],
+  "pricingMode": "per_booking",
+  "language": "english",
+  "bestTimeToVisit": "OCT To April",
+  "rating": 45,
+  "featured": true,
+  "type": "dynamic",
+  "hasArabicVersion": false,
+  "titleAr": "",
+  "descriptionAr": "",
+  "shortDescriptionAr": "",
+  "overviewAr": "",
+  "bestTimeToVisitAr": "",
+  "includedFeaturesAr": [],
+  "excludedFeaturesAr": [],
+  "cancellationPolicyAr": "",
+  "childrenPolicyAr": "",
+  "termsAndConditionsAr": "",
+  "customTextAr": ""
+}
+12:29:16 PM [express] POST /api-admin/packages 500 in 679ms :: {"message":"Failed to create package","error":"malformed array literal: \"\"[\\\"sadasd\\\"]\"\""}
