@@ -704,56 +704,117 @@ export class DatabaseStorage implements IStorage {
 
   async createPackage(pkg: InsertPackage): Promise<Package> {
     try {
-      const result = await pool.query(`
-        INSERT INTO packages (
-          title, short_description, overview, price, discounted_price, currency, 
-          image_url, gallery_urls, duration, duration_type, rating, review_count,
-          destination_id, country_id, city_id, category_id, category, featured, type,
-          inclusions, slug, route, ideal_for, tour_selection, selected_tour_id,
-          included_features, optional_excursions, excluded_features, itinerary,
-          what_to_pack, travel_route, accommodation_highlights, transportation_details,
-          transportation, transportation_price, pricing_mode, start_date, end_date,
-          valid_until, adult_count, children_count, infant_count, room_distribution_order,
-          max_group_size, language, best_time_to_visit, selected_hotels, rooms,
-          cancellation_policy, children_policy, terms_and_conditions, excluded_items,
-          custom_text, markup, markup_type, discount_type, discount_value,
-          has_arabic_version, title_ar, description_ar, short_description_ar,
-          overview_ar, best_time_to_visit_ar, cancellation_policy_ar, children_policy_ar,
-          terms_and_conditions_ar, custom_text_ar, included_features_ar,
-          excluded_features_ar, ideal_for_ar, itinerary_ar, what_to_pack_ar,
-          travel_route_ar, optional_excursions_ar
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
-          $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36,
-          $37, $38, $39, $40, $41, $42, $43, $44, $45, $46, $47, $48, $49, $50, $51, $52, $53,
-          $54, $55, $56, $57, $58, $59, $60, $61, $62, $63, $64, $65, $66, $67, $68, $69, $70
-        ) RETURNING *
-      `, [
-        pkg.title, pkg.shortDescription, pkg.overview, pkg.price, pkg.discountedPrice,
-        pkg.currency, pkg.imageUrl, JSON.stringify(pkg.galleryUrls), pkg.duration,
-        pkg.durationType, pkg.rating, pkg.reviewCount, pkg.destinationId, pkg.countryId,
-        pkg.cityId, pkg.categoryId, pkg.category, pkg.featured, pkg.type,
-        JSON.stringify(pkg.inclusions), pkg.slug, pkg.route, JSON.stringify(pkg.idealFor),
-        JSON.stringify(pkg.tourSelection), pkg.selectedTourId, JSON.stringify(pkg.includedFeatures),
-        JSON.stringify(pkg.optionalExcursions), JSON.stringify(pkg.excludedFeatures),
-        JSON.stringify(pkg.itinerary), JSON.stringify(pkg.whatToPack), JSON.stringify(pkg.travelRoute),
-        JSON.stringify(pkg.accommodationHighlights), JSON.stringify(pkg.transportationDetails),
-        pkg.transportation, pkg.transportationPrice, pkg.pricingMode, pkg.startDate,
-        pkg.endDate, pkg.validUntil, pkg.adultCount, pkg.childrenCount, pkg.infantCount,
-        pkg.roomDistributionOrder, pkg.maxGroupSize, pkg.language, pkg.bestTimeToVisit,
-        JSON.stringify(pkg.selectedHotels), JSON.stringify(pkg.rooms), pkg.cancellationPolicy,
-        pkg.childrenPolicy, pkg.termsAndConditions, JSON.stringify(pkg.excludedItems),
-        pkg.customText, pkg.markup, pkg.markupType, pkg.discountType, pkg.discountValue,
-        pkg.hasArabicVersion, pkg.titleAr, pkg.descriptionAr, pkg.shortDescriptionAr,
-        pkg.overviewAr, pkg.bestTimeToVisitAr, pkg.cancellationPolicyAr, pkg.childrenPolicyAr,
-        pkg.termsAndConditionsAr, pkg.customTextAr, JSON.stringify(pkg.includedFeaturesAr),
-        JSON.stringify(pkg.excludedFeaturesAr), JSON.stringify(pkg.idealForAr),
-        JSON.stringify(pkg.itineraryAr), JSON.stringify(pkg.whatToPackAr),
-        JSON.stringify(pkg.travelRouteAr), JSON.stringify(pkg.optionalExcursionsAr)
-      ]);
-      return result.rows[0];
+      console.log("📝 Creating package with Drizzle ORM...");
+      console.log("📦 Input data keys:", Object.keys(pkg));
+      
+      // Filter out undefined values and prepare the data
+      const packageData: any = {};
+      
+      // Basic fields
+      if (pkg.title) packageData.title = pkg.title;
+      if (pkg.shortDescription) packageData.shortDescription = pkg.shortDescription;
+      if (pkg.overview) packageData.overview = pkg.overview;
+      if (pkg.price !== undefined) packageData.price = pkg.price;
+      if (pkg.discountedPrice !== undefined) packageData.discountedPrice = pkg.discountedPrice;
+      if (pkg.currency) packageData.currency = pkg.currency;
+      if (pkg.imageUrl) packageData.imageUrl = pkg.imageUrl;
+      if (pkg.galleryUrls) packageData.galleryUrls = pkg.galleryUrls;
+      if (pkg.duration !== undefined) packageData.duration = pkg.duration;
+      if (pkg.durationType) packageData.durationType = pkg.durationType;
+      if (pkg.rating !== undefined) packageData.rating = pkg.rating;
+      if (pkg.reviewCount !== undefined) packageData.reviewCount = pkg.reviewCount;
+      
+      // Location fields
+      if (pkg.destinationId !== undefined) packageData.destinationId = pkg.destinationId;
+      if (pkg.countryId !== undefined) packageData.countryId = pkg.countryId;
+      if (pkg.cityId !== undefined) packageData.cityId = pkg.cityId;
+      if (pkg.categoryId !== undefined) packageData.categoryId = pkg.categoryId;
+      if (pkg.category) packageData.category = pkg.category;
+      if (pkg.featured !== undefined) packageData.featured = pkg.featured;
+      if (pkg.type) packageData.type = pkg.type;
+      
+      // Content fields
+      if (pkg.inclusions) packageData.inclusions = pkg.inclusions;
+      if (pkg.slug) packageData.slug = pkg.slug;
+      if (pkg.route) packageData.route = pkg.route;
+      if (pkg.idealFor) packageData.idealFor = pkg.idealFor;
+      if (pkg.tourSelection) packageData.tourSelection = pkg.tourSelection;
+      if (pkg.selectedTourId !== undefined) packageData.selectedTourId = pkg.selectedTourId;
+      if (pkg.includedFeatures) packageData.includedFeatures = pkg.includedFeatures;
+      if (pkg.optionalExcursions) packageData.optionalExcursions = pkg.optionalExcursions;
+      if (pkg.excludedFeatures) packageData.excludedFeatures = pkg.excludedFeatures;
+      if (pkg.itinerary) packageData.itinerary = pkg.itinerary;
+      if (pkg.whatToPack) packageData.whatToPack = pkg.whatToPack;
+      if (pkg.travelRoute) packageData.travelRoute = pkg.travelRoute;
+      if (pkg.accommodationHighlights) packageData.accommodationHighlights = pkg.accommodationHighlights;
+      if (pkg.transportationDetails) packageData.transportationDetails = pkg.transportationDetails;
+      
+      // Transportation and pricing
+      if (pkg.transportation) packageData.transportation = pkg.transportation;
+      if (pkg.transportationPrice !== undefined) packageData.transportationPrice = pkg.transportationPrice;
+      if (pkg.pricingMode) packageData.pricingMode = pkg.pricingMode;
+      if (pkg.startDate) packageData.startDate = pkg.startDate;
+      if (pkg.endDate) packageData.endDate = pkg.endDate;
+      if (pkg.validUntil) packageData.validUntil = pkg.validUntil;
+      
+      // Guest counts
+      if (pkg.adultCount !== undefined) packageData.adultCount = pkg.adultCount;
+      if (pkg.childrenCount !== undefined) packageData.childrenCount = pkg.childrenCount;
+      if (pkg.infantCount !== undefined) packageData.infantCount = pkg.infantCount;
+      if (pkg.roomDistributionOrder !== undefined) packageData.roomDistributionOrder = pkg.roomDistributionOrder;
+      if (pkg.maxGroupSize !== undefined) packageData.maxGroupSize = pkg.maxGroupSize;
+      
+      // Miscellaneous
+      if (pkg.language) packageData.language = pkg.language;
+      if (pkg.bestTimeToVisit) packageData.bestTimeToVisit = pkg.bestTimeToVisit;
+      if (pkg.selectedHotels) packageData.selectedHotels = pkg.selectedHotels;
+      if (pkg.rooms) packageData.rooms = pkg.rooms;
+      
+      // Policy fields
+      if (pkg.cancellationPolicy) packageData.cancellationPolicy = pkg.cancellationPolicy;
+      if (pkg.childrenPolicy) packageData.childrenPolicy = pkg.childrenPolicy;
+      if (pkg.termsAndConditions) packageData.termsAndConditions = pkg.termsAndConditions;
+      if (pkg.excludedItems) packageData.excludedItems = pkg.excludedItems;
+      if (pkg.customText) packageData.customText = pkg.customText;
+      
+      // Pricing
+      if (pkg.markup !== undefined) packageData.markup = pkg.markup;
+      if (pkg.markupType) packageData.markupType = pkg.markupType;
+      if (pkg.discountType) packageData.discountType = pkg.discountType;
+      if (pkg.discountValue !== undefined) packageData.discountValue = pkg.discountValue;
+      
+      // Arabic fields
+      if (pkg.hasArabicVersion !== undefined) packageData.hasArabicVersion = pkg.hasArabicVersion;
+      if (pkg.titleAr) packageData.titleAr = pkg.titleAr;
+      if (pkg.descriptionAr) packageData.descriptionAr = pkg.descriptionAr;
+      if (pkg.shortDescriptionAr) packageData.shortDescriptionAr = pkg.shortDescriptionAr;
+      if (pkg.overviewAr) packageData.overviewAr = pkg.overviewAr;
+      if (pkg.bestTimeToVisitAr) packageData.bestTimeToVisitAr = pkg.bestTimeToVisitAr;
+      if (pkg.cancellationPolicyAr) packageData.cancellationPolicyAr = pkg.cancellationPolicyAr;
+      if (pkg.childrenPolicyAr) packageData.childrenPolicyAr = pkg.childrenPolicyAr;
+      if (pkg.termsAndConditionsAr) packageData.termsAndConditionsAr = pkg.termsAndConditionsAr;
+      if (pkg.customTextAr) packageData.customTextAr = pkg.customTextAr;
+      if (pkg.includedFeaturesAr) packageData.includedFeaturesAr = pkg.includedFeaturesAr;
+      if (pkg.excludedFeaturesAr) packageData.excludedFeaturesAr = pkg.excludedFeaturesAr;
+      if (pkg.idealForAr) packageData.idealForAr = pkg.idealForAr;
+      if (pkg.itineraryAr) packageData.itineraryAr = pkg.itineraryAr;
+      if (pkg.whatToPackAr) packageData.whatToPackAr = pkg.whatToPackAr;
+      if (pkg.travelRouteAr) packageData.travelRouteAr = pkg.travelRouteAr;
+      if (pkg.optionalExcursionsAr) packageData.optionalExcursionsAr = pkg.optionalExcursionsAr;
+      
+      console.log("📝 Final package data keys:", Object.keys(packageData));
+      console.log("📝 Package data sample:", {
+        title: packageData.title,
+        countryId: packageData.countryId,
+        cityId: packageData.cityId,
+        categoryId: packageData.categoryId
+      });
+
+      const [newPackage] = await db.insert(packages).values(packageData).returning();
+      console.log("✅ Package created successfully with ID:", newPackage.id);
+      return newPackage;
     } catch (error) {
-      console.error("Error creating package:", error);
+      console.error("❌ Error creating package:", error);
       throw error;
     }
   }
