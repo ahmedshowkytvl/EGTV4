@@ -1332,16 +1332,14 @@ export class DatabaseStorage implements IStorage {
   // Hero Slides
   async getActiveHeroSlides(): Promise<HeroSlide[]> {
     try {
-      console.log("Storage: Attempting to fetch hero slides...");
       const result = await pool.query(`
         SELECT * FROM hero_slides 
         WHERE active = true 
         ORDER BY "order" ASC
       `);
-      console.log("Storage: Successfully fetched hero slides:", result.rows.length);
       return result.rows;
     } catch (error) {
-      console.error("Storage: Error getting active hero slides:", error);
+      console.error("Error getting active hero slides:", error);
       return []; // Return empty array instead of throwing to prevent API failures
     }
   }
@@ -1349,15 +1347,22 @@ export class DatabaseStorage implements IStorage {
   async createHeroSlide(slide: InsertHeroSlide): Promise<HeroSlide> {
     try {
       const result = await pool.query(`
-        INSERT INTO hero_slides (title, description, image_url, button_text, button_link, active) 
-        VALUES ($1, $2, $3, $4, $5, $6) 
+        INSERT INTO hero_slides (
+          title, subtitle, description, image_url, button_text, button_link, 
+          secondary_button_text, secondary_button_link, "order", active
+        ) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
         RETURNING *
       `, [
         slide.title,
+        slide.subtitle || null,
         slide.description || null,
         slide.imageUrl || null,
         slide.buttonText || null,
         slide.buttonLink || null,
+        slide.secondaryButtonText || null,
+        slide.secondaryButtonLink || null,
+        slide.order || 0,
         slide.active !== false
       ]);
       return result.rows[0];

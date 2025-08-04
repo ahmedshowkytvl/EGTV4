@@ -109,3 +109,18 @@ Preferred communication style: Simple, everyday language.
   - Added test users: John D. (admin), Sarah J. (manager), Mike W. (user)
   - Updated packages table with created_by and updated_by values for demonstration
 - **Result**: Package management interface now displays actual usernames instead of "User #1" placeholders
+
+### Hero Slider Display Fix (Aug 4, 2025)
+- **Issue**: New hero slides created through admin panel were not appearing on homepage despite being saved to database
+- **Root Cause**: `/api/hero-slides/active` endpoint was returning hardcoded static slides instead of fetching actual database content
+- **Solution**:
+  - Fixed hero-slides-routes.ts to properly call `storage.getActiveHeroSlides()` for both admin and public endpoints
+  - Enhanced `createHeroSlide` storage function to include all submitted fields (subtitle, secondary buttons, order)
+  - Removed excessive debug logging from frequently called storage functions for better performance
+  - Verified database connectivity and confirmed new slides are properly stored
+- **Technical Details**:
+  - Updated `/api/hero-slides/active` endpoint to fetch real database data instead of hardcoded responses
+  - Fixed `createHeroSlide` SQL INSERT to include: subtitle, secondary_button_text, secondary_button_link, order
+  - Removed performance-degrading console.log statements from `getActiveHeroSlides()`
+  - Database verification confirmed slides stored correctly with all field data
+- **Result**: Homepage now displays actual hero slides from database instead of static content, admin-created slides appear immediately
