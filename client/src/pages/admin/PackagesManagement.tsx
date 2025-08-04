@@ -48,7 +48,8 @@ import { Badge } from "@/components/ui/badge";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/use-language";
-import { formatAuditDate, formatUserId } from "@/lib/date-utils";
+import { formatAuditDate } from "@/lib/date-utils";
+import { UserDisplay } from "@/components/ui/UserDisplay";
 
 type Package = {
   id: number;
@@ -289,9 +290,9 @@ export default function PackagesManagement() {
                     <Card key={pkg.id} className="overflow-hidden bg-white border border-[#F1F1F1] rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 h-full">
                       <div className="flex flex-col h-full">
                         <div className="relative">
-                          {(pkg.imageUrl || pkg.image_url) ? (
+                          {pkg.imageUrl ? (
                             <img
-                              src={pkg.imageUrl || pkg.image_url}
+                              src={pkg.imageUrl}
                               alt={pkg.title}
                               className="h-48 w-full object-cover"
                             />
@@ -398,16 +399,20 @@ export default function PackagesManagement() {
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div>
                                 <span className="text-gray-500">Created:</span>
-                                <div className="font-mono">{formatAuditDate(pkg.created_at || pkg.createdAt)}</div>
-                                {(pkg.created_by || pkg.createdBy) && (
-                                  <div className="text-gray-500">{formatUserId(pkg.created_by || pkg.createdBy)}</div>
+                                <div className="font-mono">{formatAuditDate(pkg.createdAt)}</div>
+                                {pkg.createdBy && (
+                                  <div className="text-gray-500">
+                                    <UserDisplay userId={pkg.createdBy} />
+                                  </div>
                                 )}
                               </div>
                               <div>
                                 <span className="text-gray-500">Updated:</span>
-                                <div className="font-mono">{formatAuditDate(pkg.updated_at || pkg.updatedAt)}</div>
-                                {(pkg.updated_by || pkg.updatedBy) && (
-                                  <div className="text-gray-500">{formatUserId(pkg.updated_by || pkg.updatedBy)}</div>
+                                <div className="font-mono">{formatAuditDate(pkg.updatedAt)}</div>
+                                {pkg.updatedBy && (
+                                  <div className="text-gray-500">
+                                    <UserDisplay userId={pkg.updatedBy} />
+                                  </div>
                                 )}
                               </div>
                             </div>

@@ -31,11 +31,43 @@ export function formatAuditDate(dateString?: string | Date): string {
 }
 
 /**
- * Format user ID display
+ * Format user ID display - returns placeholder for ID
  * @param userId - User ID number
  * @returns Formatted user ID string
  */
 export function formatUserId(userId?: number): string {
   if (!userId && userId !== 0) return 'N/A';
   return `User #${userId}`;
+}
+
+/**
+ * Get user display name by ID
+ * @param userId - User ID number
+ * @returns Promise with user display name
+ */
+export async function getUserDisplayName(userId?: number): Promise<string> {
+  if (!userId && userId !== 0) return 'N/A';
+  
+  try {
+    const response = await fetch(`/api/users/${userId}`);
+    if (response.ok) {
+      const user = await response.json();
+      
+      // Return display name with fallback to username
+      if (user.displayName) {
+        return user.displayName;
+      } else if (user.firstName && user.lastName) {
+        return `${user.firstName} ${user.lastName}`;
+      } else if (user.username) {
+        return user.username;
+      } else {
+        return `User #${userId}`;
+      }
+    } else {
+      return `User #${userId}`;
+    }
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    return `User #${userId}`;
+  }
 }
