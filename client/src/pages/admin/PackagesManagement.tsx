@@ -48,6 +48,7 @@ import { Badge } from "@/components/ui/badge";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/use-language";
+import { formatAuditDate, formatUserId } from "@/lib/date-utils";
 
 type Package = {
   id: number;
@@ -64,6 +65,11 @@ type Package = {
   rating?: number;
   reviewCount?: number;
   slug?: string;
+  // Audit fields
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: number;
+  updatedBy?: number;
 };
 
 export default function PackagesManagement() {
@@ -381,6 +387,25 @@ export default function PackagesManagement() {
                                   </>
                                 );
                               })()}
+                            </div>
+                          </div>
+
+                          {/* Audit Information */}
+                          <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                            <h4 className="text-xs font-medium mb-2 text-gray-600 uppercase tracking-wide">
+                              Package Information
+                            </h4>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <span className="text-gray-500">Created:</span>
+                                <div className="font-mono">{formatAuditDate(pkg.createdAt)}</div>
+                                <div className="text-gray-500">{formatUserId(pkg.createdBy)}</div>
+                              </div>
+                              <div>
+                                <span className="text-gray-500">Updated:</span>
+                                <div className="font-mono">{formatAuditDate(pkg.updatedAt)}</div>
+                                <div className="text-gray-500">{formatUserId(pkg.updatedBy)}</div>
+                              </div>
                             </div>
                           </div>
                           
