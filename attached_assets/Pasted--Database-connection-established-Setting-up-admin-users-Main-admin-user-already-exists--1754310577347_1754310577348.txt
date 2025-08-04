@@ -1,0 +1,71 @@
+✅ Database connection established
+🔐 Setting up admin users...
+✅ Main admin user already exists
+✅ Test admin user already exists
+✅ Admin setup completed
+✅ Unified auth setup completed
+✅ Hero slides routes setup completed
+🔧 Setting up upload routes...
+✅ Upload routes and static serving setup completed
+🔧 Setting up upload routes...
+✅ API routes registered successfully
+⚠️  Skipping automatic database initialization to prevent startup delays
+💡 Database is already configured and ready to use
+✅ Vite development setup completed
+12:28:10 PM [express] ✅ Server serving on port 3000
+🌍 Application available at http://localhost:3000
+✅ Database connection verified
+🔧 Session Debug - GET /src/lib/admin-route.tsx
+   Session ID: iWEyEOF_QzqpgIgnGcKLwKi5FwKLpyP9
+   Session User: None
+🔧 Session Debug - GET /src/components/admin/SessionGuard.tsx
+   Session ID: 3TtTnqy6snkU2EKwoVpGeyGRZDNiLRsl
+   Session User: None
+🔥 API ROUTE DEBUG: GET /api/menus/location/header
+🔥 Query params: {}
+🔥 STORAGE: getMenuByLocation called with location: header
+🔥 API ROUTE DEBUG: GET /api/cities
+🔥 Query params: {}
+🔥 API ROUTE DEBUG: GET /api/countries
+🔥 Query params: {}
+🔥 API ROUTE: GET /api/countries
+🔥 Query params: {}
+🔥 Active filter: undefined
+🔍 listCountries called with active: undefined
+🔥 API ROUTE DEBUG: GET /api/destinations
+🔥 Query params: {}
+🔥 STORAGE: getMenuByLocation query returned: 1 results
+🔥 STORAGE: Found menu: {"id":1,"name":"Header Menu","location":"header","description":null,"active":true,"createdAt":"2025-07-31T09:47:27.797Z","updatedAt":"2025-07-31T09:47:27.797Z"}
+12:30:03 PM [express] GET /api/cities 200 in 516ms
+🔍 listCountries returning: 18 countries
+🔍 Sample data: {
+  id: 1,
+  name: 'Egypt',
+  nameAr: 'مصر',
+  code: 'EGY',
+  flagUrl: null,
+  currency: 'EGP',
+  language: 'Arabic',
+  active: true,
+  createdAt: 2025-07-30T15:05:22.699Z,
+  updatedAt: 2025-07-30T15:05:22.699Z
+}
+🔥 Countries returned from storage: 18
+12:30:03 PM [express] GET /api/countries 200 in 519ms
+12:30:03 PM [express] GET /api/destinations 200 in 518ms
+12:30:03 PM [express] GET /api/tour-categories 200 in 525ms
+12:30:03 PM [express] GET /api/menus/location/header 200 in 630ms
+🔥 API ROUTE DEBUG: GET /api/packages
+🔥 Query params: {}
+🔥 API ROUTE DEBUG: GET /api/homepage-sections?active=true
+🔥 Query params: { active: 'true' }
+🔥 API ROUTE DEBUG: GET /api/menus/location/footer
+🔥 Query params: {}
+🔥 STORAGE: getMenuByLocation called with location: footer
+12:30:04 PM [express] GET /api/homepage-sections 200 in 108ms
+🔥 STORAGE: getMenuByLocation query returned: 1 results
+🔥 STORAGE: Found menu: {"id":2,"name":"Footer Menu","location":"footer","description":null,"active":true,"createdAt":"2025-07-31T09:47:27.797Z","updatedAt":"2025-07-31T09:47:27.797Z"}
+12:30:04 PM [express] GET /api/translations 200 in 103ms
+12:30:04 PM [express] GET /api/menus/location/footer 200 in 206ms
+12:30:04 PM [express] GET /api/translations/settings 200 in 103ms
+12:30:04 PM [express] GET /api/packages 200 in 319ms
