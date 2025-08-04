@@ -60,42 +60,33 @@ export default function SlideCreatePage() {
   });
 
   // Handle file upload using base64 conversion
-  const handleFileUpload = async (file: File) => {
-    try {
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        toast({ title: "Please select an image file", variant: "destructive" });
-        return;
-      }
-      
-      // Validate file size (5MB limit)
-      if (file.size > 5 * 1024 * 1024) {
-        toast({ title: "Image too large. Please select a file under 5MB", variant: "destructive" });
-        return;
-      }
-      
-      // Convert file to base64
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (reader.result) {
-            resolve(reader.result as string);
-          } else {
-            reject(new Error('Failed to read file'));
-          }
-        };
-        reader.onerror = () => reject(new Error('File reading error'));
-        reader.readAsDataURL(file);
-      });
-      
-      setUploadedImage(base64);
-      form.setValue('imageUrl', base64, { shouldValidate: true, shouldDirty: true });
-      toast({ title: "Image uploaded successfully" });
-    } catch (error) {
-      console.error('File upload error:', error);
-      toast({ title: "Failed to upload image", variant: "destructive" });
+  const handleFileUpload = React.useCallback(async (file: File) => {
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({ title: "Please select an image file", variant: "destructive" });
+      return;
     }
-  };
+    
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: "Image too large. Please select a file under 5MB", variant: "destructive" });
+      return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target?.result as string;
+      if (base64) {
+        setUploadedImage(base64);
+        form.setValue('imageUrl', base64);
+        toast({ title: "Image uploaded successfully" });
+      }
+    };
+    reader.onerror = () => {
+      toast({ title: "Failed to upload image", variant: "destructive" });
+    };
+    reader.readAsDataURL(file);
+  }, [form, toast]);
 
   // Handle preset image selection
   const handlePresetImage = (imageUrl: string) => {
@@ -120,6 +111,22 @@ export default function SlideCreatePage() {
         </div>
       </div>
 
+      {/* Hidden file input outside the form */}
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handleFileUpload(file);
+          }
+          // Clear the input
+          e.target.value = '';
+        }}
+        style={{ display: 'none' }}
+      />
+      
       <Card>
         <CardHeader>
           <CardTitle>Slide Details</CardTitle>
@@ -206,40 +213,22 @@ export default function SlideCreatePage() {
                         
                         <TabsContent value="upload" className="space-y-2">
                           <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                            <input
-                              type="file"
-                              accept="image/*"
-                              ref={fileInputRef}
-                              onChange={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  handleFileUpload(file);
-                                }
-                                // Clear the input so the same file can be selected again
-                                if (e.target) {
-                                  e.target.value = '';
-                                }
-                              }}
-                              className="hidden"
-                            />
-                            <Button
-                              type="button"
-                              variant="outline"
+                            <div
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 fileInputRef.current?.click();
                               }}
-                              className="flex items-center gap-2"
+                              className="cursor-pointer"
                             >
-                              <Upload className="h-4 w-4" />
-                              Choose Image File
-                            </Button>
-                            <p className="text-sm text-gray-500 mt-2">
-                              Upload JPG, PNG, or WebP images (max 5MB)
-                            </p>
+                              <div className="flex flex-col items-center gap-2">
+                                <Upload className="h-8 w-8 text-gray-400" />
+                                <p className="text-sm font-medium text-gray-700">Choose Image File</p>
+                                <p className="text-xs text-gray-500">
+                                  Upload JPG, PNG, or WebP images (max 5MB)
+                                </p>
+                              </div>
+                            </div>
                           </div>
                         </TabsContent>
                         
