@@ -57,19 +57,13 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Session debugging middleware - only in development
+// Minimal session debugging - only for authentication failures
 if (process.env.NODE_ENV === 'development') {
   app.use((req, res, next) => {
-    const sessionId = (req as any).sessionID;
-    const sessionUser = (req as any).session?.user;
-    
-    // Only log for admin-related requests to reduce noise
-    if (req.path.includes('/admin') || req.path.includes('/api/user') || req.path.includes('/api/admin')) {
-      console.log(`🔧 Session Debug - ${req.method} ${req.path}`);
-      console.log(`   Session ID: ${sessionId}`);
-      console.log(`   Session User: ${sessionUser ? `${sessionUser.username} (${sessionUser.role})` : 'None'}`);
+    // Only log session issues for critical admin operations
+    if (req.path.includes('/api/admin/') && !req.session?.user) {
+      console.log(`⚠️ Missing session for admin route: ${req.method} ${req.path}`);
     }
-    
     next();
   });
 }
@@ -216,10 +210,16 @@ if (process.env.NODE_ENV === 'development') {
       }
     });
 
-    // Add comprehensive API debugging middleware BEFORE route registration
+    // Lightweight API monitoring - only log slow requests
     app.use("/api/*", (req, res, next) => {
-      console.log(`🔥 API ROUTE DEBUG: ${req.method} ${req.originalUrl}`);
-      console.log(`🔥 Query params:`, req.query);
+      const start = Date.now();
+      res.on("finish", () => {
+        const duration = Date.now() - start;
+        // Only log slow requests (>300ms) or errors
+        if (duration > 300 || res.statusCode >= 400) {
+          console.log(`⚠️ Slow API: ${req.method} ${req.originalUrl} ${res.statusCode} in ${duration}ms`);
+        }
+      });
       next();
     });
 

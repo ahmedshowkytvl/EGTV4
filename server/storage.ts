@@ -354,7 +354,6 @@ export class DatabaseStorage implements IStorage {
 
   async listCountries(active?: boolean): Promise<Country[]> {
     try {
-      console.log('🔍 listCountries called with active:', active);
       let result;
       if (active !== undefined) {
         result = await db
@@ -365,8 +364,6 @@ export class DatabaseStorage implements IStorage {
       } else {
         result = await db.select().from(countries).orderBy(asc(countries.name));
       }
-      console.log('🔍 listCountries returning:', result.length, 'countries');
-      console.log('🔍 Sample data:', result[0]);
       return result;
     } catch (error) {
       console.error("Error listing countries:", error);
@@ -899,8 +896,6 @@ export class DatabaseStorage implements IStorage {
 
   async listHotels(active?: boolean): Promise<Hotel[]> {
     try {
-      console.log("🏨 Listing hotels with active filter:", active);
-      
       let query = `
         SELECT * FROM hotels 
         WHERE 1=1
@@ -913,21 +908,15 @@ export class DatabaseStorage implements IStorage {
       query += ` ORDER BY id DESC`;
       
       const result = await pool.query(query);
-      console.log("✅ Found hotels:", result.rows.length);
       return result.rows;
     } catch (error) {
-      console.error("❌ Error listing hotels:", error);
+      console.error("Error listing hotels:", error);
       return [];
     }
   }
 
   async createHotel(hotel: InsertHotel): Promise<Hotel> {
     try {
-      console.log("Storage createHotel called with data:", hotel.name || "Unnamed Hotel");
-      if (hotel.features && Array.isArray(hotel.features) && hotel.features.length > 0) {
-        console.log("Hotel features:", hotel.features.length, "items");
-      }
-
       // Ensure JSON fields are properly serialized for JSONB columns
       const processedHotel = {
         ...hotel,
@@ -940,10 +929,6 @@ export class DatabaseStorage implements IStorage {
         languages: hotel.languages || ["en"],
         features: hotel.features || [], // Add features array for simplified storage
       };
-
-      if (processedHotel.features && Array.isArray(processedHotel.features)) {
-        console.log("Processed features ready for insertion:", processedHotel.features.length, "items");
-      }
 
       const result = await pool.query(`
         INSERT INTO hotels (name, description, image_url, active) 
@@ -1468,17 +1453,13 @@ export class DatabaseStorage implements IStorage {
 
   async getMenuByLocation(location: string): Promise<Menu | undefined> {
     try {
-      console.log("🔥 STORAGE: getMenuByLocation called with location:", location);
       const result = await db
         .select()
         .from(menus)
         .where(eq(menus.location, location));
-      console.log("🔥 STORAGE: getMenuByLocation query returned:", result.length, "results");
-      console.log("🔥 STORAGE: Found menu:", result[0] ? JSON.stringify(result[0]) : "None");
       return result[0] || undefined;
     } catch (error) {
-      console.error("❌ STORAGE ERROR getting menu by location:", error);
-      console.error("❌ Stack trace:", (error as Error).stack);
+      console.error("Error getting menu by location:", error);
       return undefined;
     }
   }
@@ -1498,31 +1479,22 @@ export class DatabaseStorage implements IStorage {
 
   async listMenus(active?: boolean): Promise<Menu[]> {
     try {
-      console.log("🔥 STORAGE: listMenus called with active filter:", active);
-      
       let result;
       if (active !== undefined) {
-        console.log("🔥 STORAGE: Querying with active filter =", active);
         result = await db
           .select()
           .from(menus)
           .where(eq(menus.active, active))
           .orderBy(asc(menus.name));
-        console.log("🔥 STORAGE: Query with filter returned:", result.length, "menus");
       } else {
-        console.log("🔥 STORAGE: Querying all menus without filter");
         result = await db
           .select()
           .from(menus)
           .orderBy(asc(menus.name));
-        console.log("🔥 STORAGE: Query without filter returned:", result.length, "menus");
       }
-      
-      console.log("🔥 STORAGE: First menu item:", result[0] ? JSON.stringify(result[0]) : "None");
       return result;
     } catch (error) {
-      console.error("❌ STORAGE ERROR listing menus:", error);
-      console.error("❌ Stack trace:", (error as Error).stack);
+      console.error("Error listing menus:", error);
       return [];
     }
   }
@@ -1665,8 +1637,6 @@ export class DatabaseStorage implements IStorage {
   async createMenuItem(item: any): Promise<any> {
     try {
       const client = await pool.connect();
-      console.log('Creating menu item with data:', item);
-      console.log('Order value:', item.order);
       const result = await client.query(
         'INSERT INTO menu_items (menu_id, parent_id, title, url, icon, "order", active) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
         [
@@ -1680,11 +1650,9 @@ export class DatabaseStorage implements IStorage {
         ],
       );
       client.release();
-      console.log('Menu item created successfully:', result.rows[0]);
       return result.rows[0] || null;
     } catch (error) {
       console.error("Error creating menu item:", error);
-      console.error("Error details:", (error as Error).message);
       throw error;
     }
   }
@@ -1898,8 +1866,6 @@ export class DatabaseStorage implements IStorage {
   // Rooms management
   async listRooms(hotelId?: number): Promise<any[]> {
     try {
-      console.log("🔍 Listing rooms with hotelId:", hotelId);
-
       // Always use raw SQL for reliability
       const client = await pool.connect();
       const sqlQuery = hotelId
@@ -1910,18 +1876,9 @@ export class DatabaseStorage implements IStorage {
       const result = await client.query(sqlQuery, params);
       client.release();
 
-      console.log("✅ Rooms query result:", result.rows.length, "rooms found");
-      if (result.rows.length > 0) {
-        console.log("📋 Sample room:", {
-          id: result.rows[0].id,
-          name: result.rows[0].name,
-          hotel_id: result.rows[0].hotel_id,
-        });
-      }
-
       return result.rows || [];
     } catch (error) {
-      console.error("❌ Error listing rooms:", error);
+      console.error("Error listing rooms:", error);
       return [];
     }
   }

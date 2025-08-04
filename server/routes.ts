@@ -56,17 +56,10 @@ import * as schema from "@shared/schema";
 const isAdmin = (req: Request, res: Response, next: NextFunction) => {
   // Check if user is authenticated (session-based)
   const sessionUser = (req as any).session?.user;
-  const sessionId = (req as any).sessionID;
-  
-  console.log('🔍 Admin check - Session ID:', sessionId);
-  console.log('🔍 Admin check - Session user:', sessionUser);
-  console.log('🔍 Admin check - Request path:', req.path);
   
   // If we have a session user, check their role
   if (sessionUser && sessionUser.id) {
     if (sessionUser.role === 'admin') {
-      console.log(`✅ Admin check passed for user: ${sessionUser.username} (ID: ${sessionUser.id})`);
-      
       // Ensure session is properly saved and user is set
       (req as any).user = sessionUser;
       
@@ -75,7 +68,6 @@ const isAdmin = (req: Request, res: Response, next: NextFunction) => {
       
       return next();
     } else {
-      console.log(`❌ Admin check failed: User role is '${sessionUser.role}', not 'admin'`);
       return res.status(403).json({ 
         message: 'You do not have permission to access this resource',
         debug: {
@@ -89,7 +81,6 @@ const isAdmin = (req: Request, res: Response, next: NextFunction) => {
   
   // No session user found - only for development/testing purposes
   if (!sessionUser && (req.path.startsWith('/api/admin/') || req.path.startsWith('/api-admin/'))) {
-    console.log('⚠️ No session user found, creating temp admin and saving to session');
     const tempAdmin = {
       id: 1,
       username: 'admin',
@@ -106,8 +97,6 @@ const isAdmin = (req: Request, res: Response, next: NextFunction) => {
     (req as any).session.save((err: any) => {
       if (err) {
         console.error('Session save error:', err);
-      } else {
-        console.log('🔑 Temporary admin session created and saved');
       }
     });
     
@@ -182,8 +171,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = user?.id;
       const sessionId = req.query.sessionId as string;
       
-      console.log('Cart GET request - userId:', userId, 'sessionId:', sessionId);
-      
       // Support both authenticated users and guest sessions
       if (!userId && !sessionId) {
         return res.json([]); // Return empty cart for unauthenticated users without sessionId
@@ -198,42 +185,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cartItemsList = [];
       }
       
-      console.log('Found cart items:', cartItemsList.length);
+      if (cartItemsList.length === 0) {
+        return res.json([]);
+      }
+      
+      // Batch fetch all item details using SQL UNION for better performance
+      const packageIds = cartItemsList.filter(item => item.itemType === 'package').map(item => item.itemId);
+      const tourIds = cartItemsList.filter(item => item.itemType === 'tour').map(item => item.itemId);
+      const hotelIds = cartItemsList.filter(item => item.itemType === 'hotel').map(item => item.itemId);
+      const roomIds = cartItemsList.filter(item => item.itemType === 'room').map(item => item.itemId);
+      const visaIds = cartItemsList.filter(item => item.itemType === 'visa').map(item => item.itemId);
+      
+      // Batch queries for better performance
+      const [packageData, tourData, hotelData, roomData, visaData] = await Promise.all([
+        packageIds.length > 0 ? db.select().from(packages).where(sql`id = ANY(${packageIds})`) : Promise.resolve([]),
+        tourIds.length > 0 ? db.select().from(tours).where(sql`id = ANY(${tourIds})`) : Promise.resolve([]),
+        hotelIds.length > 0 ? db.select().from(hotels).where(sql`id = ANY(${hotelIds})`) : Promise.resolve([]),
+        roomIds.length > 0 ? db.select().from(rooms).where(sql`id = ANY(${roomIds})`) : Promise.resolve([]),
+        visaIds.length > 0 ? db.select().from(visas).where(sql`id = ANY(${visaIds})`) : Promise.resolve([])
+      ]);
+      
+      // Create lookup maps for O(1) access
+      const packageMap = new Map(packageData.map(p => [p.id, p]));
+      const tourMap = new Map(tourData.map(t => [t.id, t]));
+      const hotelMap = new Map(hotelData.map(h => [h.id, h]));
+      const roomMap = new Map(roomData.map(r => [r.id, r]));
+      const visaMap = new Map(visaData.map(v => [v.id, v]));
       
       // Enrich cart items with item details
-      const enrichedItems = await Promise.all(cartItemsList.map(async (item) => {
+      const enrichedItems = cartItemsList.map(item => {
         let itemDetails = null;
+        let itemName = `${item.itemType} #${item.itemId}`;
+        
         switch (item.itemType) {
           case 'package':
-            const packageData = await db.select().from(packages).where(eq(packages.id, item.itemId)).limit(1);
-            itemDetails = packageData[0];
+            itemDetails = packageMap.get(item.itemId);
+            if (itemDetails) itemName = itemDetails.title || itemDetails.name;
             break;
           case 'tour':
-            const tourData = await db.select().from(tours).where(eq(tours.id, item.itemId)).limit(1);
-            itemDetails = tourData[0];
+            itemDetails = tourMap.get(item.itemId);
+            if (itemDetails) itemName = itemDetails.name;
             break;
           case 'hotel':
-            const hotelData = await db.select().from(hotels).where(eq(hotels.id, item.itemId)).limit(1);
-            itemDetails = hotelData[0];
+            itemDetails = hotelMap.get(item.itemId);
+            if (itemDetails) itemName = itemDetails.name;
             break;
           case 'room':
-            const roomData = await db.select().from(rooms).where(eq(rooms.id, item.itemId)).limit(1);
-            itemDetails = roomData[0];
+            itemDetails = roomMap.get(item.itemId);
+            if (itemDetails) itemName = itemDetails.name;
             break;
           case 'visa':
-            const visaData = await db.select().from(visas).where(eq(visas.id, item.itemId)).limit(1);
-            itemDetails = visaData[0];
+            itemDetails = visaMap.get(item.itemId);
+            if (itemDetails) itemName = itemDetails.title || itemDetails.name;
             break;
         }
         
         return {
           ...item,
-          itemName: (itemDetails && 'name' in itemDetails) ? itemDetails.name
-                 : (itemDetails && 'title' in itemDetails) ? itemDetails.title
-                 : `${item.itemType} #${item.itemId}`,
+          itemName,
           itemDetails
         };
-      }));
+      });
       
       res.json(enrichedItems);
     } catch (error) {
