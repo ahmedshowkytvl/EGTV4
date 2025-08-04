@@ -760,7 +760,18 @@ export function PackageCreatorForm({
       maxGroupSize: 15,
       language: "english",
       bestTimeToVisit: "October to April - Perfect weather for outdoor activities and diving",
-      idealFor: ["adventure", "couples", "families"],
+      idealFor: [
+        "Adventure Seekers",
+        "Couples",
+        "Families with Teens",
+        "Solo Travelers",
+        "Diving Enthusiasts",
+        "Nature Lovers",
+        "Photography Enthusiasts",
+        "Active Travelers",
+        "Beach Lovers",
+        "Culture Seekers"
+      ],
       whatToPack: [
         { item: "Sunscreen (SPF 50+)", icon: "sun", tooltip: "Essential for desert and beach activities" },
         { item: "Diving Mask & Snorkel", icon: "waves", tooltip: "For underwater exploration" },
@@ -770,38 +781,70 @@ export function PackageCreatorForm({
       itinerary: [
         {
           day: 1,
-          title: "Arrival in Sharm El Sheikh",
-          description: "Airport transfer to hotel, welcome dinner, and orientation session about diving activities",
+          title: "Arrival & Hotel Check-in",
+          description: "Welcome to Sharm El Sheikh! Airport pickup with private air-conditioned vehicle. Check into your beachfront resort, receive welcome drinks and fresh towels. Evening orientation session with your dive master covering safety protocols, marine life overview, and equipment familiarization. Welcome dinner featuring local Egyptian cuisine with live traditional music.",
           image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=400"
         },
         {
           day: 2,
-          title: "Ras Mohammed National Park",
-          description: "Full day diving and snorkeling at Egypt's most famous marine reserve",
+          title: "Ras Mohammed National Park Discovery",
+          description: "Early morning departure to Egypt's premier marine reserve. Two guided dives at Shark Reef and Yolanda Reef featuring vibrant coral gardens, schools of tropical fish, and possible encounters with reef sharks. Professional underwater photography session included. Lunch on the boat with panoramic Red Sea views. Evening relaxation at the hotel with optional spa treatments.",
           image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=400"
         },
         {
           day: 3,
-          title: "Blue Hole & Dahab Excursion",
-          description: "Visit the legendary Blue Hole and explore the laid-back town of Dahab",
+          title: "Blue Hole Adventure & Dahab Exploration",
+          description: "Journey to the legendary Blue Hole, one of the world's most famous dive sites. Guided dive for certified divers or snorkeling experience for beginners. Explore the unique underwater sinkhole ecosystem with its diverse marine life. Lunch in charming Dahab town, browse local markets and handicraft shops. Sunset camel ride along the coastline with traditional Bedouin tea ceremony.",
           image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?q=80&w=400"
         },
         {
           day: 4,
-          title: "Colored Canyon Adventure",
-          description: "Desert jeep safari to the stunning Colored Canyon with hiking and photography",
+          title: "Colored Canyon & Desert Safari Experience",
+          description: "Adventure begins with a 4WD desert expedition to the spectacular Colored Canyon. Hike through the narrow passages of naturally colored rock formations. Traditional Bedouin lunch in the desert with authentic preparations. Afternoon quad biking across sand dunes, followed by sunset watching from a panoramic viewpoint. Evening around a campfire with stargazing, traditional music, and storytelling.",
           image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?q=80&w=400"
         },
         {
           day: 5,
-          title: "Leisure & Departure",
-          description: "Free time at the beach, last-minute shopping, and airport transfer",
+          title: "Leisure Day & Departure",
+          description: "Final morning at your leisure - relax on the private beach, enjoy hotel facilities, or take a final snorkel in the house reef. Check out and visit Sharm's Old Market for last-minute souvenir shopping including local spices, textiles, and handcrafted jewelry. Farewell lunch with sea views. Private transfer to Sharm El Sheikh airport for departure with unforgettable memories.",
           image: "https://images.unsplash.com/photo-1571501679898-cf5176a86e65?q=80&w=400"
         }
       ],
       inclusions: [],
-      includedFeatures: ["airport_transfer", "breakfast", "tour_guide", "diving_snorkeling", "desert_safari", "entrance_fees"],
-      excludedFeatures: ["visa", "insurance", "lunch", "dinner", "drinks", "tips"],
+      includedFeatures: [
+        "Airport Transfer (Round Trip)",
+        "Daily Breakfast",
+        "Professional Tour Guide",
+        "Diving & Snorkeling Equipment",
+        "Desert Safari Experience",
+        "All Entrance Fees",
+        "Professional Diving Instructor",
+        "Safety Equipment",
+        "Welcome Drink",
+        "Orientation Session",
+        "Marine Life Guidebook",
+        "Underwater Photography Tips",
+        "Emergency Medical Kit",
+        "Group Transportation",
+        "National Park Permits"
+      ],
+      excludedFeatures: [
+        "Tourist Visa",
+        "Travel Insurance",
+        "Lunch & Dinner",
+        "Alcoholic Beverages",
+        "Personal Expenses",
+        "Tips & Gratuities",
+        "Spa Services",
+        "Room Service",
+        "International Flights",
+        "Personal Diving Gear",
+        "Shopping Expenses",
+        "Optional Excursions",
+        "Medical Expenses",
+        "Laundry Services",
+        "WiFi Charges"
+      ],
       optionalExcursions: [],
       travelRoute: [
         "Cairo International Airport",
@@ -838,14 +881,86 @@ export function PackageCreatorForm({
       shortDescriptionAr: "استمتع بسحر البحر الأحمر مع الغوص والغطس ومغامرات الصحراء",
       overviewAr: "اكتشف الجمال الخلاب لشرم الشيخ مع باقة المغامرات الشاملة. استمتع بالمياه الصافية ومواقع الغوص العالمية والشعاب المرجانية النابضة بالحياة وتجارب الصحراء التي لا تُنسى.",
       bestTimeToVisitAr: "من أكتوبر إلى أبريل - طقس مثالي للأنشطة الخارجية والغوص",
-      includedFeaturesAr: ["نقل من المطار", "الإفطار", "مرشد سياحي", "الغوص والغطس", "رحلة صحراوية", "رسوم الدخول"],
-      excludedFeaturesAr: ["التأشيرة", "التأمين", "الغداء", "العشاء", "المشروبات", "الإكراميات"],
+      includedFeaturesAr: [
+        "النقل من وإلى المطار",
+        "الإفطار اليومي",
+        "مرشد سياحي محترف",
+        "معدات الغوص والغطس",
+        "تجربة السفاري الصحراوية",
+        "جميع رسوم الدخول",
+        "مدرب غوص محترف",
+        "معدات الأمان",
+        "مشروب ترحيبي",
+        "جلسة تعريفية",
+        "دليل الحياة البحرية",
+        "نصائح التصوير تحت الماء",
+        "مجموعة الإسعافات الأولية",
+        "النقل الجماعي",
+        "تصاريح الحديقة الوطنية"
+      ],
+      excludedFeaturesAr: [
+        "التأشيرة السياحية",
+        "تأمين السفر",
+        "الغداء والعشاء",
+        "المشروبات الكحولية",
+        "المصروفات الشخصية",
+        "الإكراميات والبقشيش",
+        "خدمات السبا",
+        "خدمة الغرف",
+        "الرحلات الدولية",
+        "معدات الغوص الشخصية",
+        "مصروفات التسوق",
+        "الرحلات الاختيارية",
+        "المصروفات الطبية",
+        "خدمات الغسيل",
+        "رسوم الإنترنت"
+      ],
       cancellationPolicyAr: "إلغاء مجاني حتى 48 ساعة قبل المغادرة. رسوم 50% للإلغاء خلال 48 ساعة.",
       childrenPolicyAr: "الأطفال تحت 12 سنة يحصلون على خصم 25%. الأطفال تحت 6 سنوات مجاناً (مشاركة السرير مع الوالدين).",
       termsAndConditionsAr: "جواز سفر ساري المفعول مطلوب. شهادة الغوص موصى بها لكن ليست إلزامية للمبتدئين.",
       customTextAr: "مثالية لزوار شرم الشيخ لأول مرة الذين يريدون تجربة عجائب تحت الماء ومغامرات الصحراء معاً.",
-      itineraryAr: [],
-      whatToPackAr: [],
+      itineraryAr: [
+        {
+          day: 1,
+          title: "الوصول وتسجيل الدخول بالفندق",
+          description: "أهلاً بكم في شرم الشيخ! الاستقبال في المطار بسيارة خاصة مكيفة. تسجيل الدخول في منتجعكم على الشاطئ، تقديم مشروبات الترحيب والمناشف الطازجة. جلسة تعريفية مسائية مع مدرب الغوص تغطي بروتوكولات الأمان ونظرة عامة على الحياة البحرية والتعرف على المعدات. عشاء ترحيبي يضم المأكولات المصرية المحلية مع الموسيقى التقليدية الحية.",
+          image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=400"
+        },
+        {
+          day: 2,
+          title: "استكشاف محمية رأس محمد الوطنية",
+          description: "المغادرة في الصباح الباكر إلى أهم محمية بحرية في مصر. غوصتان موجهتان في شعب القرش وشعب يولاندا تتميزان بحدائق مرجانية نابضة بالحياة ومجموعات من الأسماك الاستوائية ولقاءات محتملة مع أسماك القرش المرجانية. جلسة تصوير تحت الماء مهنية مشمولة. الغداء على القارب مع إطلالات بانورامية على البحر الأحمر. استرخاء مسائي في الفندق مع علاجات سبا اختيارية.",
+          image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=400"
+        },
+        {
+          day: 3,
+          title: "مغامرة البلو هول واستكشاف دهب",
+          description: "رحلة إلى البلو هول الأسطوري، أحد أشهر مواقع الغوص في العالم. غوص موجه للغواصين المعتمدين أو تجربة غطس للمبتدئين. استكشاف النظام البيئي الفريد للحفرة المائية تحت الماء مع تنوعها البحري. الغداء في مدينة دهب الساحرة، تصفح الأسواق المحلية ومحلات الحرف اليدوية. ركوب الجمال عند غروب الشمس على طول الساحل مع احتفال شاي بدوي تقليدي.",
+          image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?q=80&w=400"
+        },
+        {
+          day: 4,
+          title: "تجربة الوادي الملون وسفاري الصحراء",
+          description: "تبدأ المغامرة برحلة استكشافية صحراوية بسيارات الدفع الرباعي إلى الوادي الملون المذهل. المشي عبر الممرات الضيقة للتكوينات الصخرية الملونة طبيعياً. غداء بدوي تقليدي في الصحراء بتحضيرات أصيلة. بعد الظهر ركوب الدراجات الرباعية عبر الكثبان الرملية، تليها مشاهدة غروب الشمس من نقطة مراقبة بانورامية. أمسية حول نار المخيم مع مراقبة النجوم والموسيقى التقليدية وسرد الحكايات.",
+          image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?q=80&w=400"
+        },
+        {
+          day: 5,
+          title: "يوم ترفيهي والمغادرة",
+          description: "صباح أخير في وقت فراغكم - الاسترخاء على الشاطئ الخاص، الاستمتاع بمرافق الفندق، أو القيام بغطس أخير في الشعاب المرجانية للفندق. تسجيل المغادرة وزيارة السوق القديم في شرم للتسوق الأخير للهدايا التذكارية بما في ذلك التوابل المحلية والمنسوجات والمجوهرات المصنوعة يدوياً. غداء الوداع مع إطلالات البحر. النقل الخاص إلى مطار شرم الشيخ للمغادرة مع ذكريات لا تُنسى.",
+          image: "https://images.unsplash.com/photo-1571501679898-cf5176a86e65?q=80&w=400"
+        }
+      ],
+      whatToPackAr: [
+        { item: "واقي الشمس (SPF 50+)", icon: "sun", tooltip: "ضروري للأنشطة الصحراوية والشاطئية" },
+        { item: "قناع الغوص والغطس", icon: "waves", tooltip: "للاستكشاف تحت الماء" },
+        { item: "أحذية مشي مريحة", icon: "mountain", tooltip: "للمشي في الصحراء" },
+        { item: "ملابس خفيفة متعددة الطبقات", icon: "shirt", tooltip: "ليالي الصحراء باردة" },
+        { item: "كاميرا مقاومة للماء", icon: "camera", tooltip: "لتصوير الحياة البحرية" },
+        { item: "قبعة واسعة الحافة", icon: "hat", tooltip: "حماية من أشعة الشمس" },
+        { item: "نظارات شمسية", icon: "sunglasses", tooltip: "حماية العينين من الوهج" },
+        { item: "دواء دوار البحر", icon: "pill", tooltip: "للرحلات البحرية" }
+      ],
     },
   });
 
