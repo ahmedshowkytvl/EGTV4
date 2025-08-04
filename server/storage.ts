@@ -683,7 +683,52 @@ export class DatabaseStorage implements IStorage {
 
   async listPackages(active?: boolean): Promise<Package[]> {
     try {
-      return db.select().from(packages).orderBy(desc(packages.createdAt));
+      // For now, let's use the simple query and enhance the results afterwards
+      const packageList = await db.select().from(packages).orderBy(desc(packages.createdAt));
+      
+      // Enhance with user information
+      const enhancedPackages = await Promise.all(
+        packageList.map(async (pkg) => {
+          let createdByUser = null;
+          let updatedByUser = null;
+          
+          if (pkg.createdBy) {
+            const creator = await db.select().from(users).where(eq(users.id, pkg.createdBy)).limit(1);
+            if (creator.length > 0) {
+              createdByUser = {
+                id: creator[0].id,
+                username: creator[0].username,
+                displayName: creator[0].displayName,
+                firstName: creator[0].firstName,
+                lastName: creator[0].lastName
+              };
+            }
+          }
+          
+          if (pkg.updatedBy && pkg.updatedBy !== pkg.createdBy) {
+            const updater = await db.select().from(users).where(eq(users.id, pkg.updatedBy)).limit(1);
+            if (updater.length > 0) {
+              updatedByUser = {
+                id: updater[0].id,
+                username: updater[0].username,
+                displayName: updater[0].displayName,
+                firstName: updater[0].firstName,
+                lastName: updater[0].lastName
+              };
+            }
+          } else if (pkg.updatedBy === pkg.createdBy) {
+            updatedByUser = createdByUser;
+          }
+          
+          return {
+            ...pkg,
+            createdByUser,
+            updatedByUser
+          };
+        })
+      );
+      
+      return enhancedPackages;
     } catch (error) {
       console.error("Error listing packages:", error);
       return [];
