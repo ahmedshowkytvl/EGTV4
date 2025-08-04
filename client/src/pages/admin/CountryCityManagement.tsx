@@ -1827,7 +1827,8 @@ export default function CountryCityManagement() {
                 </div>
               </div>
               <div className="rounded-md border">
-                <div className="grid grid-cols-5 bg-neutral-100 p-3 font-medium">
+                <div className="grid grid-cols-6 bg-neutral-100 p-3 font-medium">
+                  <div>ID</div>
                   <div>Name</div>
                   <div>Code</div>
                   <div>Description</div>
@@ -1844,8 +1845,9 @@ export default function CountryCityManagement() {
                     filteredCountries.map((country) => (
                       <div
                         key={country.id}
-                        className="grid grid-cols-5 p-3 hover:bg-neutral-50"
+                        className="grid grid-cols-6 p-3 hover:bg-neutral-50"
                       >
+                        <div className="font-mono text-sm text-gray-600">#{country.id}</div>
                         <div className="font-medium">{country.name}</div>
                         <div>{country.code}</div>
                         <div className="truncate">
@@ -2065,9 +2067,10 @@ export default function CountryCityManagement() {
                 </div>
               </div>
               <div className="rounded-md border">
-                <div className="grid grid-cols-5 bg-neutral-100 p-3 font-medium">
+                <div className="grid grid-cols-6 bg-neutral-100 p-3 font-medium">
+                  <div>ID</div>
                   <div>Name</div>
-                  <div>Country</div>
+                  <div>Country (ID)</div>
                   <div>Description</div>
                   <div className="text-center">Status</div>
                   <div className="text-right">Actions</div>
@@ -2086,10 +2089,14 @@ export default function CountryCityManagement() {
                       return (
                         <div
                           key={city.id}
-                          className="grid grid-cols-5 p-3 hover:bg-neutral-50"
+                          className="grid grid-cols-6 p-3 hover:bg-neutral-50"
                         >
+                          <div className="font-mono text-sm text-gray-600">#{city.id}</div>
                           <div className="font-medium">{city.name}</div>
-                          <div>{country?.name || "—"}</div>
+                          <div>
+                            {country?.name || "—"} 
+                            <span className="font-mono text-xs text-gray-500 ml-1">(#{city.countryId})</span>
+                          </div>
                           <div className="truncate">
                             {city.description || "—"}
                           </div>
@@ -2686,10 +2693,11 @@ export default function CountryCityManagement() {
                 </div>
               </div>
               <div className="rounded-md border">
-                <div className="grid grid-cols-6 bg-neutral-100 p-3 font-medium">
+                <div className="grid grid-cols-7 bg-neutral-100 p-3 font-medium">
+                  <div>ID</div>
                   <div>Name</div>
                   <div>Code</div>
-                  <div>City</div>
+                  <div>City (ID)</div>
                   <div>Description</div>
                   <div className="text-center">Status</div>
                   <div className="text-right">Actions</div>
@@ -2709,12 +2717,14 @@ export default function CountryCityManagement() {
                       return (
                         <div
                           key={airport.id}
-                          className="grid grid-cols-6 p-3 hover:bg-neutral-50"
+                          className="grid grid-cols-7 p-3 hover:bg-neutral-50"
                         >
+                          <div className="font-mono text-sm text-gray-600">#{airport.id}</div>
                           <div className="font-medium">{airport.name}</div>
                           <div>{airport.code}</div>
                           <div>
                             {city?.name || "—"} ({country?.name || "—"})
+                            <span className="font-mono text-xs text-gray-500 ml-1">(#{airport.cityId})</span>
                           </div>
                           <div className="truncate">
                             {airport.description || "—"}
