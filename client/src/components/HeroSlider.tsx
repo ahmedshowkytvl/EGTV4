@@ -113,7 +113,7 @@ export function HeroSlider() {
               : 'opacity-0 transform translate-y-8'
           }`}
           style={{ 
-            backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${slide.imageUrl})`,
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${slide.imageUrl || slide.image_url})`,
             transitionProperty: 'opacity, transform'
           }}
         />

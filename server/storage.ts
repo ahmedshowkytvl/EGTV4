@@ -1337,7 +1337,20 @@ export class DatabaseStorage implements IStorage {
         WHERE active = true 
         ORDER BY "order" ASC
       `);
-      return result.rows;
+      // Map database fields to match frontend expectations (snake_case to camelCase)
+      const slides = result.rows.map(row => ({
+        ...row,
+        imageUrl: row.image_url,
+        buttonText: row.button_text,
+        buttonLink: row.button_link,
+        secondaryButtonText: row.secondary_button_text,
+        secondaryButtonLink: row.secondary_button_link,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        createdBy: row.created_by,
+        updatedBy: row.updated_by
+      }));
+      return slides;
     } catch (error) {
       console.error("Error getting active hero slides:", error);
       return []; // Return empty array instead of throwing to prevent API failures
