@@ -77,15 +77,22 @@ export default function SlideCreatePage() {
       // Convert file to base64
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
+        reader.onload = () => {
+          if (reader.result) {
+            resolve(reader.result as string);
+          } else {
+            reject(new Error('Failed to read file'));
+          }
+        };
+        reader.onerror = () => reject(new Error('File reading error'));
         reader.readAsDataURL(file);
       });
       
       setUploadedImage(base64);
-      form.setValue('imageUrl', base64);
+      form.setValue('imageUrl', base64, { shouldValidate: true, shouldDirty: true });
       toast({ title: "Image uploaded successfully" });
     } catch (error) {
+      console.error('File upload error:', error);
       toast({ title: "Failed to upload image", variant: "destructive" });
     }
   };
@@ -119,7 +126,13 @@ export default function SlideCreatePage() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form 
+              onSubmit={(e) => {
+                e.preventDefault();
+                form.handleSubmit(onSubmit)(e);
+              }} 
+              className="space-y-6"
+            >
               <FormField
                 control={form.control}
                 name="title"
@@ -198,15 +211,27 @@ export default function SlideCreatePage() {
                               accept="image/*"
                               ref={fileInputRef}
                               onChange={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
                                 const file = e.target.files?.[0];
-                                if (file) handleFileUpload(file);
+                                if (file) {
+                                  handleFileUpload(file);
+                                }
+                                // Clear the input so the same file can be selected again
+                                if (e.target) {
+                                  e.target.value = '';
+                                }
                               }}
                               className="hidden"
                             />
                             <Button
                               type="button"
                               variant="outline"
-                              onClick={() => fileInputRef.current?.click()}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                fileInputRef.current?.click();
+                              }}
                               className="flex items-center gap-2"
                             >
                               <Upload className="h-4 w-4" />
