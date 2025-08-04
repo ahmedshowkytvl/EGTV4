@@ -61,7 +61,7 @@ app.use(passport.session());
 if (process.env.NODE_ENV === 'development') {
   app.use((req, res, next) => {
     // Only log session issues for critical admin operations
-    if (req.path.includes('/api/admin/') && !req.session?.user) {
+    if (req.path.includes('/api/admin/') && !(req.session as any)?.user) {
       console.log(`⚠️ Missing session for admin route: ${req.method} ${req.path}`);
     }
     next();
@@ -92,34 +92,25 @@ if (process.env.NODE_ENV === 'development') {
 
 (async () => {
   try {
-    // Database is now connected via Replit's managed PostgreSQL
-    console.log("✅ Database connection established");
+    // Setup core application components silently
+    const SKIP_VERBOSE_STARTUP = process.env.SKIP_VERBOSE_STARTUP !== 'false';
+    
+    if (!SKIP_VERBOSE_STARTUP) {
+      console.log("🚀 Starting Sahara Journeys application...");
+    }
 
-    // Setup admin users after database is initialized
+    // Setup admin users (only run if needed)
     try {
       await setupAdmin();
-      console.log("✅ Admin setup completed");
+      if (!SKIP_VERBOSE_STARTUP) console.log("✅ Admin setup completed");
     } catch (error) {
       console.error("❌ Admin setup failed:", error);
     }
 
-    // Setup authentication and hero slides routes
+    // Setup authentication and routes
     try {
       setupUnifiedAuth(app);
-      console.log("✅ Unified auth setup completed");
-    } catch (error) {
-      console.error("❌ Unified auth setup failed:", error);
-    }
-
-    try {
       setupHeroSlidesRoutes(app);
-      console.log("✅ Hero slides routes setup completed");
-    } catch (error) {
-      console.error("❌ Hero slides routes setup failed:", error);
-    }
-
-    // Setup upload routes and static file serving first
-    try {
       setupUploadRoutes(app);
 
       // Serve static files from public directory
@@ -128,9 +119,11 @@ if (process.env.NODE_ENV === 'development') {
         express.static(path.join(process.cwd(), "public/uploads")),
       );
 
-      console.log("✅ Upload routes and static serving setup completed");
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log("✅ Core application setup completed");
+      }
     } catch (error) {
-      console.error("❌ Upload routes setup failed:", error);
+      console.error("❌ Application setup failed:", error);
     }
 
     // Add missing API endpoints before route registration
@@ -227,7 +220,9 @@ if (process.env.NODE_ENV === 'development') {
     let server: any;
     try {
       server = await registerRoutes(app);
-      console.log("✅ API routes registered successfully");
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log("✅ API routes registered successfully");
+      }
 
       if (!server) {
         throw new Error(
@@ -246,18 +241,20 @@ if (process.env.NODE_ENV === 'development') {
       );
     });
 
-    // Skip automatic database initialization on startup to prevent timeout issues
-    // Database is already set up and can be manually initialized if needed
-    console.log("⚠️  Skipping automatic database initialization to prevent startup delays");
-    console.log("💡 Database is already configured and ready to use");
-    
     // Optional: Run database health check without blocking startup
+    if (!SKIP_VERBOSE_STARTUP) {
+      console.log("⚠️  Skipping automatic database initialization to prevent startup delays");
+      console.log("💡 Database is already configured and ready to use");
+    }
+    
     (async () => {
       try {
         const { db } = await import("./db");
         const { sql } = await import("drizzle-orm");
         await db.execute(sql`SELECT 1 as test`);
-        console.log("✅ Database connection verified");
+        if (!SKIP_VERBOSE_STARTUP) {
+          console.log("✅ Database connection verified");
+        }
       } catch (error) {
         console.log("⚠️  Database connection check failed:", (error as Error).message);
       }
@@ -280,10 +277,14 @@ if (process.env.NODE_ENV === 'development') {
     // This prevents Vite's catch-all from intercepting API requests
     if (app.get("env") === "development") {
       await setupVite(app, server);
-      console.log("✅ Vite development setup completed");
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log("✅ Vite development setup completed");
+      }
     } else {
       serveStatic(app);
-      console.log("✅ Static file serving setup completed");
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log("✅ Static file serving setup completed");
+      }
     }
 
     // ALWAYS serve the app on port 3000

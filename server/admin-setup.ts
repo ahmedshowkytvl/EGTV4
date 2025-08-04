@@ -14,7 +14,11 @@ async function hashPassword(password: string): Promise<string> {
 
 async function setupAdmin() {
   try {
-    console.log('🔐 Setting up admin users...');
+    const SKIP_VERBOSE_STARTUP = process.env.SKIP_VERBOSE_STARTUP !== 'false';
+    
+    if (!SKIP_VERBOSE_STARTUP) {
+      console.log('🔐 Setting up admin users...');
+    }
     
     // Check if the main admin user already exists
     const existingAdmin = await db.select().from(users)
@@ -34,9 +38,13 @@ async function setupAdmin() {
         role: 'admin',
       });
       
-      console.log('✅ Main admin user created successfully!');
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log('✅ Main admin user created successfully!');
+      }
     } else {
-      console.log('✅ Main admin user already exists');
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log('✅ Main admin user already exists');
+      }
     }
     
     // Check if test admin user already exists
@@ -57,9 +65,13 @@ async function setupAdmin() {
         role: 'admin',
       });
       
-      console.log('✅ Test admin user created successfully!');
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log('✅ Test admin user created successfully!');
+      }
     } else {
-      console.log('✅ Test admin user already exists');
+      if (!SKIP_VERBOSE_STARTUP) {
+        console.log('✅ Test admin user already exists');
+      }
     }
   } catch (error) {
     console.error('❌ Error setting up admin users:', error);
