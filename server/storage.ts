@@ -683,19 +683,7 @@ export class DatabaseStorage implements IStorage {
 
   async listPackages(active?: boolean): Promise<Package[]> {
     try {
-      let query = `
-        SELECT * FROM packages 
-        WHERE 1=1
-      `;
-      
-      if (active !== undefined) {
-        query += ` AND active = ${active}`;
-      }
-      
-      query += ` ORDER BY created_at DESC`;
-      
-      const result = await pool.query(query);
-      return result.rows;
+      return db.select().from(packages).orderBy(desc(packages.createdAt));
     } catch (error) {
       console.error("Error listing packages:", error);
       return [];
@@ -800,6 +788,10 @@ export class DatabaseStorage implements IStorage {
       if (pkg.whatToPackAr) packageData.whatToPackAr = pkg.whatToPackAr;
       if (pkg.travelRouteAr) packageData.travelRouteAr = pkg.travelRouteAr;
       if (pkg.optionalExcursionsAr) packageData.optionalExcursionsAr = pkg.optionalExcursionsAr;
+      
+      // Audit fields
+      if (pkg.createdBy !== undefined) packageData.createdBy = pkg.createdBy;
+      if (pkg.updatedBy !== undefined) packageData.updatedBy = pkg.updatedBy;
       
       console.log("📝 Final package data keys:", Object.keys(packageData));
       console.log("📝 Package data sample:", {

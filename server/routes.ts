@@ -2605,9 +2605,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Remove validation-only fields that shouldn't be stored
+      // Add audit fields for user tracking
+      if ((req as any).user?.id) {
+        processedData.createdBy = (req as any).user.id;
+        processedData.updatedBy = (req as any).user.id;
+      }
+      
+      // Remove validation-only fields that shouldn't be stored (keep audit fields)
       const fieldsToRemove = [
-        'allowFormSubmission', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        'allowFormSubmission', 'createdAt', 'updatedAt'
       ];
       fieldsToRemove.forEach(field => delete processedData[field]);
       
@@ -2721,11 +2727,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredData.validUntil = new Date(filteredData.validUntil);
       }
       
+      // Add audit fields for user tracking
+      if ((req as any).user?.id) {
+        filteredData.createdBy = (req as any).user.id;
+        filteredData.updatedBy = (req as any).user.id;
+      }
+      
       // Remove automatic timestamp fields that should be handled by database defaults
       delete filteredData.createdAt;
       delete filteredData.updatedAt;
-      delete filteredData.createdBy;
-      delete filteredData.updatedBy;
       
       console.log('Creating package with filtered data...');
       
