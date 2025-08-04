@@ -15,12 +15,17 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface SlideFormData {
   title: string;
+  titleAr: string;
   subtitle: string;
+  subtitleAr: string;
   description: string;
+  descriptionAr: string;
   imageUrl: string;
   buttonText: string;
+  buttonTextAr: string;
   buttonLink: string;
   secondaryButtonText: string;
+  secondaryButtonTextAr: string;
   secondaryButtonLink: string;
   order: number;
   active: boolean;
@@ -35,12 +40,17 @@ export default function SlideCreatePage() {
   // Form state with proper TypeScript typing
   const [formData, setFormData] = useState<SlideFormData>({
     title: "",
+    titleAr: "",
     subtitle: "",
+    subtitleAr: "",
     description: "",
+    descriptionAr: "",
     imageUrl: "",
     buttonText: "",
+    buttonTextAr: "",
     buttonLink: "",
     secondaryButtonText: "",
+    secondaryButtonTextAr: "",
     secondaryButtonLink: "",
     order: 0,
     active: true,
@@ -62,14 +72,14 @@ export default function SlideCreatePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-slides"] });
       toast({ 
-        title: "تم إنشاء السلايد بنجاح", 
-        description: "تم إضافة السلايد الجديد إلى الموقع" 
+        title: t('admin.slider.form.success_title', 'تم إنشاء السلايد بنجاح'), 
+        description: t('admin.slider.form.success_desc', 'تم إضافة السلايد الجديد إلى الموقع') 
       });
       setLocation("/admin/slider");
     },
     onError: (error: Error) => {
       toast({ 
-        title: "فشل في إنشاء السلايد", 
+        title: t('admin.slider.form.error_title', 'فشل في إنشاء السلايد'), 
         description: error.message, 
         variant: "destructive" 
       });
@@ -169,13 +179,21 @@ export default function SlideCreatePage() {
 
   // Form validation
   const validateForm = (): boolean => {
-    if (!formData.title.trim()) {
-      toast({ title: "العنوان مطلوب", variant: "destructive" });
+    if (!formData.title.trim() && !formData.titleAr.trim()) {
+      toast({ 
+        title: t('admin.slider.form.validation.title_required', 'العنوان مطلوب'), 
+        description: t('admin.slider.form.validation.title_required_desc', 'يرجى إدخال العنوان باللغة العربية أو الإنجليزية على الأقل'),
+        variant: "destructive" 
+      });
       return false;
     }
     
     if (!formData.imageUrl.trim()) {
-      toast({ title: "الصورة مطلوبة", variant: "destructive" });
+      toast({ 
+        title: t('admin.slider.form.validation.image_required', 'الصورة مطلوبة'), 
+        description: t('admin.slider.form.validation.image_required_desc', 'يرجى اختيار صورة للسلايد'),
+        variant: "destructive" 
+      });
       return false;
     }
     
@@ -229,12 +247,12 @@ export default function SlideCreatePage() {
               className="flex items-center gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              العودة لإدارة السلايدر
+              {t('admin.slider.back_to_management', 'العودة لإدارة السلايدر')}
             </Button>
           </div>
           <div className="text-right">
-            <h1 className="text-3xl font-bold text-gray-900">إنشاء سلايد جديد</h1>
-            <p className="text-gray-600 mt-1">أضف سلايد جديد لعرض الشرائح الرئيسي</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t('admin.slider.create.title', 'إنشاء سلايد جديد')}</h1>
+            <p className="text-gray-600 mt-1">{t('admin.slider.create.subtitle', 'أضف سلايد جديد لعرض الشرائح الرئيسي')}</p>
           </div>
         </div>
 
@@ -256,72 +274,219 @@ export default function SlideCreatePage() {
         {/* Main Form */}
         <Card className="shadow-lg">
           <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-            <CardTitle className="text-xl">تفاصيل السلايد</CardTitle>
+            <CardTitle className="text-xl">{t('admin.slider.form.title', 'تفاصيل السلايد')}</CardTitle>
           </CardHeader>
           <CardContent className="p-8">
             <form onSubmit={handleSubmit} className="space-y-8">
-              {/* Basic Info Section */}
+              
+              {/* Language Tabs for Content */}
+              <Tabs defaultValue="arabic" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="arabic">{t('admin.language.arabic', 'العربية')}</TabsTrigger>
+                  <TabsTrigger value="english">{t('admin.language.english', 'English')}</TabsTrigger>
+                </TabsList>
+                
+                {/* Arabic Content */}
+                <TabsContent value="arabic" className="space-y-6">
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="titleAr" className="text-sm font-medium">
+                        {t('admin.slider.form.title_ar', 'العنوان الرئيسي (عربي)')} *
+                      </Label>
+                      <Input
+                        id="titleAr"
+                        value={formData.titleAr}
+                        onChange={(e) => updateFormField('titleAr', e.target.value)}
+                        placeholder={t('admin.slider.form.title_ar_placeholder', 'أدخل العنوان الرئيسي باللغة العربية')}
+                        className="text-right"
+                        dir="rtl"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="subtitleAr" className="text-sm font-medium">
+                        {t('admin.slider.form.subtitle_ar', 'العنوان الفرعي (عربي)')}
+                      </Label>
+                      <Input
+                        id="subtitleAr"
+                        value={formData.subtitleAr}
+                        onChange={(e) => updateFormField('subtitleAr', e.target.value)}
+                        placeholder={t('admin.slider.form.subtitle_ar_placeholder', 'أدخل العنوان الفرعي باللغة العربية')}
+                        className="text-right"
+                        dir="rtl"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="descriptionAr" className="text-sm font-medium">
+                      {t('admin.slider.form.description_ar', 'الوصف (عربي)')}
+                    </Label>
+                    <Textarea
+                      id="descriptionAr"
+                      value={formData.descriptionAr}
+                      onChange={(e) => updateFormField('descriptionAr', e.target.value)}
+                      placeholder={t('admin.slider.form.description_ar_placeholder', 'أدخل وصف مفصل للسلايد باللغة العربية')}
+                      className="text-right min-h-[100px]"
+                      dir="rtl"
+                      rows={4}
+                    />
+                  </div>
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="buttonTextAr" className="text-sm font-medium">
+                        {t('admin.slider.form.button_text_ar', 'نص الزر الرئيسي (عربي)')}
+                      </Label>
+                      <Input
+                        id="buttonTextAr"
+                        value={formData.buttonTextAr}
+                        onChange={(e) => updateFormField('buttonTextAr', e.target.value)}
+                        placeholder={t('admin.slider.form.button_text_ar_placeholder', 'مثل: استكشف الآن')}
+                        className="text-right"
+                        dir="rtl"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="secondaryButtonTextAr" className="text-sm font-medium">
+                        {t('admin.slider.form.secondary_button_text_ar', 'نص الزر الثانوي (عربي)')}
+                      </Label>
+                      <Input
+                        id="secondaryButtonTextAr"
+                        value={formData.secondaryButtonTextAr}
+                        onChange={(e) => updateFormField('secondaryButtonTextAr', e.target.value)}
+                        placeholder={t('admin.slider.form.secondary_button_text_ar_placeholder', 'مثل: عروض خاصة')}
+                        className="text-right"
+                        dir="rtl"
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+
+                {/* English Content */}
+                <TabsContent value="english" className="space-y-6">
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="title" className="text-sm font-medium">
+                        {t('admin.slider.form.title_en', 'Main Title (English)')} *
+                      </Label>
+                      <Input
+                        id="title"
+                        value={formData.title}
+                        onChange={(e) => updateFormField('title', e.target.value)}
+                        placeholder={t('admin.slider.form.title_en_placeholder', 'Enter the main title in English')}
+                        dir="ltr"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="subtitle" className="text-sm font-medium">
+                        {t('admin.slider.form.subtitle_en', 'Subtitle (English)')}
+                      </Label>
+                      <Input
+                        id="subtitle"
+                        value={formData.subtitle}
+                        onChange={(e) => updateFormField('subtitle', e.target.value)}
+                        placeholder={t('admin.slider.form.subtitle_en_placeholder', 'Enter the subtitle in English')}
+                        dir="ltr"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="description" className="text-sm font-medium">
+                      {t('admin.slider.form.description_en', 'Description (English)')}
+                    </Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => updateFormField('description', e.target.value)}
+                      placeholder={t('admin.slider.form.description_en_placeholder', 'Enter a detailed description of the slide in English')}
+                      className="min-h-[100px]"
+                      dir="ltr"
+                      rows={4}
+                    />
+                  </div>
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="buttonText" className="text-sm font-medium">
+                        {t('admin.slider.form.button_text_en', 'Primary Button Text (English)')}
+                      </Label>
+                      <Input
+                        id="buttonText"
+                        value={formData.buttonText}
+                        onChange={(e) => updateFormField('buttonText', e.target.value)}
+                        placeholder={t('admin.slider.form.button_text_en_placeholder', 'e.g., Explore Now')}
+                        dir="ltr"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="secondaryButtonText" className="text-sm font-medium">
+                        {t('admin.slider.form.secondary_button_text_en', 'Secondary Button Text (English)')}
+                      </Label>
+                      <Input
+                        id="secondaryButtonText"
+                        value={formData.secondaryButtonText}
+                        onChange={(e) => updateFormField('secondaryButtonText', e.target.value)}
+                        placeholder={t('admin.slider.form.secondary_button_text_en_placeholder', 'e.g., Special Offers')}
+                        dir="ltr"
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              {/* Button Links Section */}
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="title" className="text-sm font-medium">
-                    العنوان الرئيسي *
+                  <Label htmlFor="buttonLink" className="text-sm font-medium">
+                    {t('admin.slider.form.button_link', 'رابط الزر الرئيسي')}
                   </Label>
                   <Input
-                    id="title"
-                    value={formData.title}
-                    onChange={(e) => updateFormField('title', e.target.value)}
-                    placeholder="أدخل العنوان الرئيسي للسلايد"
-                    className="text-right"
-                    required
+                    id="buttonLink"
+                    value={formData.buttonLink}
+                    onChange={(e) => updateFormField('buttonLink', e.target.value)}
+                    placeholder={t('admin.slider.form.button_link_placeholder', 'مثل: /packages أو https://example.com')}
+                    dir="ltr"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="subtitle" className="text-sm font-medium">
-                    العنوان الفرعي
+                  <Label htmlFor="secondaryButtonLink" className="text-sm font-medium">
+                    {t('admin.slider.form.secondary_button_link', 'رابط الزر الثانوي')}
                   </Label>
                   <Input
-                    id="subtitle"
-                    value={formData.subtitle}
-                    onChange={(e) => updateFormField('subtitle', e.target.value)}
-                    placeholder="أدخل العنوان الفرعي"
-                    className="text-right"
+                    id="secondaryButtonLink"
+                    value={formData.secondaryButtonLink}
+                    onChange={(e) => updateFormField('secondaryButtonLink', e.target.value)}
+                    placeholder={t('admin.slider.form.secondary_button_link_placeholder', 'مثل: /offers أو https://example.com')}
+                    dir="ltr"
                   />
                 </div>
-              </div>
-
-              {/* Description */}
-              <div className="space-y-2">
-                <Label htmlFor="description" className="text-sm font-medium">
-                  الوصف
-                </Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => updateFormField('description', e.target.value)}
-                  placeholder="أدخل وصف مفصل للسلايد"
-                  className="text-right min-h-[100px]"
-                  rows={4}
-                />
               </div>
 
               {/* Image Section */}
               <div className="space-y-4">
-                <Label className="text-sm font-medium">صورة السلايد *</Label>
+                <Label className="text-sm font-medium">{t('admin.slider.form.image', 'صورة السلايد')} *</Label>
                 
                 <Tabs value={imageTab} onValueChange={(value) => setImageTab(value as typeof imageTab)}>
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="url" className="flex items-center gap-2">
                       <Link2 className="h-4 w-4" />
-                      رابط مباشر
+                      {t('admin.slider.form.image_url_tab', 'رابط مباشر')}
                     </TabsTrigger>
                     <TabsTrigger value="upload" className="flex items-center gap-2">
                       <Upload className="h-4 w-4" />
-                      رفع ملف
+                      {t('admin.slider.form.image_upload_tab', 'رفع ملف')}
                     </TabsTrigger>
                     <TabsTrigger value="gallery" className="flex items-center gap-2">
                       <Image className="h-4 w-4" />
-                      المعرض
+                      {t('admin.slider.form.image_gallery_tab', 'المعرض')}
                     </TabsTrigger>
                   </TabsList>
                   
@@ -329,8 +494,8 @@ export default function SlideCreatePage() {
                     <Input
                       value={formData.imageUrl}
                       onChange={(e) => updateFormField('imageUrl', e.target.value)}
-                      placeholder="أدخل رابط الصورة أو @assets/filename.png"
-                      className="text-right"
+                      placeholder={t('admin.slider.form.image_url_placeholder', 'أدخل رابط الصورة أو @assets/filename.png')}
+                      dir="ltr"
                     />
                   </TabsContent>
                   
@@ -350,9 +515,9 @@ export default function SlideCreatePage() {
                             <>
                               <Upload className="h-12 w-12 text-blue-500" />
                               <div>
-                                <p className="text-lg font-medium text-blue-700">اختر ملف الصورة</p>
+                                <p className="text-lg font-medium text-blue-700">{t('admin.slider.form.choose_image', 'اختر ملف الصورة')}</p>
                                 <p className="text-sm text-blue-500 mt-1">
-                                  JPG, PNG, WebP (حد أقصى 5 ميجابايت)
+                                  {t('admin.slider.form.image_formats', 'JPG, PNG, WebP (حد أقصى 5 ميجابايت)')}
                                 </p>
                               </div>
                             </>
@@ -386,11 +551,11 @@ export default function SlideCreatePage() {
                 {/* Image Preview */}
                 {formData.imageUrl && (
                   <div className="mt-6">
-                    <Label className="text-sm font-medium">معاينة الصورة</Label>
+                    <Label className="text-sm font-medium">{t('admin.slider.form.image_preview', 'معاينة الصورة')}</Label>
                     <div className="mt-2 relative w-full h-64 bg-gray-100 rounded-xl overflow-hidden shadow-inner">
                       <img
                         src={formData.imageUrl}
-                        alt="معاينة السلايد"
+                        alt={t('admin.slider.form.image_preview_alt', 'معاينة السلايد')}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
@@ -402,73 +567,32 @@ export default function SlideCreatePage() {
                 )}
               </div>
 
-              {/* Buttons Section */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="buttonText">نص الزر الأساسي</Label>
-                  <Input
-                    id="buttonText"
-                    value={formData.buttonText}
-                    onChange={(e) => updateFormField('buttonText', e.target.value)}
-                    placeholder="مثل: احجز الآن"
-                    className="text-right"
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="buttonLink">رابط الزر الأساسي</Label>
-                  <Input
-                    id="buttonLink"
-                    value={formData.buttonLink}
-                    onChange={(e) => updateFormField('buttonLink', e.target.value)}
-                    placeholder="مثل: /packages"
-                    className="text-right"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="secondaryButtonText">نص الزر الثانوي</Label>
-                  <Input
-                    id="secondaryButtonText"
-                    value={formData.secondaryButtonText}
-                    onChange={(e) => updateFormField('secondaryButtonText', e.target.value)}
-                    placeholder="مثل: اعرف المزيد"
-                    className="text-right"
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="secondaryButtonLink">رابط الزر الثانوي</Label>
-                  <Input
-                    id="secondaryButtonLink"
-                    value={formData.secondaryButtonLink}
-                    onChange={(e) => updateFormField('secondaryButtonLink', e.target.value)}
-                    placeholder="مثل: /about"
-                    className="text-right"
-                  />
-                </div>
-              </div>
-
               {/* Settings */}
               <div className="grid gap-6 md:grid-cols-2 pt-4 border-t">
                 <div className="space-y-2">
-                  <Label htmlFor="order">ترتيب العرض</Label>
+                  <Label htmlFor="order">{t('admin.slider.form.display_order', 'ترتيب العرض')}</Label>
                   <Input
                     id="order"
                     type="number"
                     value={formData.order}
                     onChange={(e) => updateFormField('order', parseInt(e.target.value) || 0)}
                     placeholder="0"
-                    className="text-right"
+                    dir="ltr"
                   />
+                  <p className="text-xs text-gray-500">
+                    {t('admin.slider.form.display_order_help', 'الأرقام الأصغر تظهر أولاً (0 = الأول)')}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                  <Label htmlFor="active" className="font-medium">
-                    نشط (ظاهر في الموقع)
-                  </Label>
+                  <div>
+                    <Label htmlFor="active" className="font-medium">
+                      {t('admin.slider.form.active_status', 'نشط (ظاهر في الموقع)')}
+                    </Label>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {t('admin.slider.form.active_status_help', 'السلايدات غير النشطة لن تظهر للزوار')}
+                    </p>
+                  </div>
                   <Switch
                     id="active"
                     checked={formData.active}
@@ -484,7 +608,10 @@ export default function SlideCreatePage() {
                   disabled={createSlideMutation.isPending || isUploading}
                   className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                 >
-                  {createSlideMutation.isPending ? "جاري الإنشاء..." : "إنشاء السلايد"}
+                  {createSlideMutation.isPending 
+                    ? t('admin.slider.form.creating', 'جاري الإنشاء...') 
+                    : t('admin.slider.form.create_slide', 'إنشاء السلايد')
+                  }
                 </Button>
                 <Button
                   type="button"
@@ -492,7 +619,7 @@ export default function SlideCreatePage() {
                   onClick={() => setLocation("/admin/slider")}
                   className="flex-1"
                 >
-                  إلغاء
+                  {t('admin.common.cancel', 'إلغاء')}
                 </Button>
               </div>
             </form>

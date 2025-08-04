@@ -29,29 +29,39 @@ export function setupHeroSlidesRoutes(app: Express) {
     try {
       const {
         title,
+        titleAr,
         subtitle,
+        subtitleAr,
         description,
+        descriptionAr,
         imageUrl,
         buttonText,
+        buttonTextAr,
         buttonLink,
         secondaryButtonText,
+        secondaryButtonTextAr,
         secondaryButtonLink,
         order = 0,
         active = true
       } = req.body;
 
-      if (!title || !imageUrl) {
-        return res.status(400).json({ message: 'Title and image URL are required' });
+      if ((!title && !titleAr) || !imageUrl) {
+        return res.status(400).json({ message: 'Title (in at least one language) and image URL are required' });
       }
 
       const newSlide = await storage.createHeroSlide({
         title,
+        titleAr,
         subtitle,
+        subtitleAr,
         description,
+        descriptionAr,
         imageUrl,
         buttonText,
+        buttonTextAr,
         buttonLink,
         secondaryButtonText,
+        secondaryButtonTextAr,
         secondaryButtonLink,
         order,
         active

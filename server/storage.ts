@@ -1361,19 +1361,26 @@ export class DatabaseStorage implements IStorage {
     try {
       const result = await pool.query(`
         INSERT INTO hero_slides (
-          title, subtitle, description, image_url, button_text, button_link, 
-          secondary_button_text, secondary_button_link, "order", active
+          title, title_ar, subtitle, subtitle_ar, description, description_ar, 
+          image_url, button_text, button_text_ar, button_link, 
+          secondary_button_text, secondary_button_text_ar, secondary_button_link, 
+          "order", active
         ) 
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) 
         RETURNING *
       `, [
-        slide.title,
+        slide.title || null,
+        slide.titleAr || null,
         slide.subtitle || null,
+        slide.subtitleAr || null,
         slide.description || null,
+        slide.descriptionAr || null,
         slide.imageUrl || null,
         slide.buttonText || null,
+        slide.buttonTextAr || null,
         slide.buttonLink || null,
         slide.secondaryButtonText || null,
+        slide.secondaryButtonTextAr || null,
         slide.secondaryButtonLink || null,
         slide.order || 0,
         slide.active !== false
