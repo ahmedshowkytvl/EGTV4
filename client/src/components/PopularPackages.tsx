@@ -140,11 +140,12 @@ const PopularPackages: React.FC = () => {
                     </span>
                     <span className="flex items-center text-xs text-neutral-700">
                       <UtensilsIcon className="text-primary mr-1" size={12} />
-                      {pkg.inclusions?.join(", ") ||
-                        t(
-                          "packages.inclusions_available",
-                          "Inclusions available",
-                        )}
+                      {Array.isArray(pkg.inclusions) && pkg.inclusions.length > 0
+                        ? pkg.inclusions.join(", ")
+                        : t(
+                            "packages.inclusions_available",
+                            "Inclusions available",
+                          )}
                     </span>
                   </div>
 

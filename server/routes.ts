@@ -2558,7 +2558,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Essential text fields with meaningful defaults
       const textFieldDefaults = {
         shortDescription: 'Comprehensive travel package with professional services',
-        overview: 'Complete travel experience with expert guidance and quality accommodations',
+        description: 'Complete travel experience with expert guidance and quality accommodations',
         bestTimeToVisit: 'Year-round',
         route: 'Multiple destinations',
         transportation: 'Comfortable air-conditioned vehicle',

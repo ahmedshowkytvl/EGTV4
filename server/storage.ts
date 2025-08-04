@@ -713,7 +713,7 @@ export class DatabaseStorage implements IStorage {
       // Basic fields
       if (pkg.title) packageData.title = pkg.title;
       if (pkg.shortDescription) packageData.shortDescription = pkg.shortDescription;
-      if (pkg.overview) packageData.overview = pkg.overview;
+      if (pkg.description) packageData.description = pkg.description;
       if (pkg.price !== undefined) packageData.price = pkg.price;
       if (pkg.discountedPrice !== undefined) packageData.discountedPrice = pkg.discountedPrice;
       if (pkg.currency) packageData.currency = pkg.currency;
@@ -788,7 +788,6 @@ export class DatabaseStorage implements IStorage {
       if (pkg.titleAr) packageData.titleAr = pkg.titleAr;
       if (pkg.descriptionAr) packageData.descriptionAr = pkg.descriptionAr;
       if (pkg.shortDescriptionAr) packageData.shortDescriptionAr = pkg.shortDescriptionAr;
-      if (pkg.overviewAr) packageData.overviewAr = pkg.overviewAr;
       if (pkg.bestTimeToVisitAr) packageData.bestTimeToVisitAr = pkg.bestTimeToVisitAr;
       if (pkg.cancellationPolicyAr) packageData.cancellationPolicyAr = pkg.cancellationPolicyAr;
       if (pkg.childrenPolicyAr) packageData.childrenPolicyAr = pkg.childrenPolicyAr;

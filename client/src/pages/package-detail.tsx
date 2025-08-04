@@ -86,8 +86,6 @@ type Package = {
   descriptionAr?: string | null;
   shortDescription?: string | null;
   shortDescriptionAr?: string | null;
-  overview?: string | null;
-  overviewAr?: string | null;
   bestTimeToVisitAr?: string | null;
   includedFeaturesAr?: string[] | null;
   excludedFeaturesAr?: string[] | null;
@@ -153,12 +151,7 @@ export default function PackageDetail() {
     return pkg.shortDescription;
   };
 
-  const getLocalizedOverview = (pkg: Package) => {
-    if (currentLanguage === 'ar' && pkg.overviewAr) {
-      return pkg.overviewAr;
-    }
-    return pkg.overview;
-  };
+
 
   const getLocalizedIncludedFeatures = (pkg: Package) => {
     if (currentLanguage === 'ar' && pkg.includedFeaturesAr) {
