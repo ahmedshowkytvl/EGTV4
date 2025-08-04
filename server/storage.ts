@@ -90,6 +90,8 @@ export interface IStorage {
   getCity(id: number): Promise<City | undefined>;
   listCities(countryId?: number, active?: boolean): Promise<City[]>;
   createCity(city: InsertCity): Promise<City>;
+  updateCity(id: number, city: Partial<InsertCity>): Promise<City | undefined>;
+  deleteCity(id: number): Promise<boolean>;
 
   // Airports
   getAirport(id: number): Promise<Airport | undefined>;
@@ -428,6 +430,33 @@ export class DatabaseStorage implements IStorage {
   async createCity(city: InsertCity): Promise<City> {
     const [created] = await db.insert(cities).values(city).returning();
     return created;
+  }
+
+  async updateCity(id: number, city: Partial<InsertCity>): Promise<City | undefined> {
+    try {
+      const [updated] = await db
+        .update(cities)
+        .set(city)
+        .where(eq(cities.id, id))
+        .returning();
+      return updated || undefined;
+    } catch (error) {
+      console.error("Error updating city:", error);
+      return undefined;
+    }
+  }
+
+  async deleteCity(id: number): Promise<boolean> {
+    try {
+      const [deleted] = await db
+        .delete(cities)
+        .where(eq(cities.id, id))
+        .returning();
+      return !!deleted;
+    } catch (error) {
+      console.error("Error deleting city:", error);
+      return false;
+    }
   }
 
   // Airports
