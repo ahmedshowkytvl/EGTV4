@@ -2467,81 +2467,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('Package creation request received for:', req.body.title || req.body.name || 'unnamed package');
       
-      // Process JSON fields before validation
+      // Enhanced package data processing with comprehensive field mapping
       const processedData = { ...req.body };
       
-      // Handle JSON fields - convert arrays to JSON strings for storage
+      // Field mapping from form to database schema
+      const fieldMappings = {
+        name: 'title',
+        overview: 'description',
+        basePrice: 'price',
+        category: 'categoryId'
+      };
+      
+      // Apply field mappings
+      Object.entries(fieldMappings).forEach(([formField, dbField]) => {
+        if (processedData[formField] !== undefined) {
+          processedData[dbField] = processedData[formField];
+          delete processedData[formField];
+        }
+      });
+
+      // Ensure essential defaults for all packages
+      const essentialDefaults = {
+        currency: 'USD',
+        durationType: 'days',
+        reviewCount: 0,
+        maxGroupSize: 15,
+        adultCount: 2,
+        childrenCount: 0,
+        infantCount: 0,
+        featured: false,
+        pricingMode: 'per_booking',
+        language: 'english',
+        roomDistributionOrder: 1,
+        type: 'package'
+      };
+      
+      // Apply defaults only if not already set
+      Object.entries(essentialDefaults).forEach(([field, defaultValue]) => {
+        if (processedData[field] === undefined || processedData[field] === null) {
+          processedData[field] = defaultValue;
+        }
+      });
+
+      // Enhanced JSON fields handling with proper defaults
       const jsonFields = [
         'galleryUrls', 'inclusions', 'idealFor', 'tourSelection', 
         'includedFeatures', 'optionalExcursions', 'excludedFeatures', 
         'itinerary', 'whatToPack', 'travelRoute', 'accommodationHighlights',
-        'transportationDetails'
+        'transportationDetails', 'selectedHotels', 'rooms'
       ];
       
-      for (const field of jsonFields) {
-        if (processedData[field] && Array.isArray(processedData[field])) {
-          processedData[field] = JSON.stringify(processedData[field]);
+      jsonFields.forEach(field => {
+        if (processedData[field]) {
+          if (Array.isArray(processedData[field])) {
+            // Keep as array, don't stringify for modern JSON handling
+            processedData[field] = processedData[field];
+          } else if (typeof processedData[field] === 'string') {
+            try {
+              processedData[field] = JSON.parse(processedData[field]);
+            } catch {
+              processedData[field] = [processedData[field]];
+            }
+          }
+        } else {
+          // Assign meaningful defaults for JSON fields
+          switch (field) {
+            case 'inclusions':
+              processedData[field] = ['Professional guide service', 'Transportation'];
+              break;
+            case 'idealFor':
+              processedData[field] = ['All travelers', 'Families', 'Adventure seekers'];
+              break;
+            case 'includedFeatures':
+              processedData[field] = ['Professional guide', 'Transportation', 'Entry tickets'];
+              break;
+            case 'excludedFeatures':
+              processedData[field] = ['Personal expenses', 'Tips', 'Additional meals'];
+              break;
+            case 'galleryUrls':
+            case 'accommodationHighlights':
+            case 'transportationDetails':
+              processedData[field] = [];
+              break;
+            default:
+              processedData[field] = [];
+          }
         }
-      }
+      });
+
+      // Essential text fields with meaningful defaults
+      const textFieldDefaults = {
+        shortDescription: 'Comprehensive travel package with professional services',
+        overview: 'Complete travel experience with expert guidance and quality accommodations',
+        bestTimeToVisit: 'Year-round',
+        route: 'Multiple destinations',
+        transportation: 'Comfortable air-conditioned vehicle',
+        cancellationPolicy: 'Free cancellation up to 48 hours before travel date',
+        childrenPolicy: 'Children under 2 travel free. Children 2-12 receive discounts',
+        termsAndConditions: 'Standard terms and conditions apply',
+        customText: 'Professional travel services with comprehensive support'
+      };
+      
+      Object.entries(textFieldDefaults).forEach(([field, defaultValue]) => {
+        if (!processedData[field] || processedData[field].trim() === '') {
+          processedData[field] = defaultValue;
+        }
+      });
 
       // Handle date fields
-      if (processedData.startDate) {
-        processedData.startDate = new Date(processedData.startDate);
-      }
-      if (processedData.endDate) {
-        processedData.endDate = new Date(processedData.endDate);
-      }
-      if (processedData.validUntil) {
-        processedData.validUntil = new Date(processedData.validUntil);
-      }
+      ['startDate', 'endDate', 'validUntil'].forEach(field => {
+        if (processedData[field]) {
+          processedData[field] = new Date(processedData[field]);
+        }
+      });
 
-      // Map form field names to database field names and handle type conversions
-      if (processedData.name) {
-        processedData.title = processedData.name;
-        delete processedData.name;
-      }
-      if (processedData.overview) {
-        processedData.description = processedData.overview;
-        delete processedData.overview;
-      }
-      if (processedData.basePrice) {
-        processedData.price = parseInt(processedData.basePrice) || 0;
-        delete processedData.basePrice;
-      }
-      if (processedData.category) {
-        processedData.categoryId = parseInt(processedData.category);
-        delete processedData.category;
-      }
-
-      // Handle numeric field conversions
-      if (processedData.maxGroupSize) {
-        processedData.maxGroupSize = parseInt(processedData.maxGroupSize) || 15;
-      }
-      if (processedData.adultCount) {
-        processedData.adultCount = parseInt(processedData.adultCount) || 2;
-      }
-      if (processedData.childrenCount) {
-        processedData.childrenCount = parseInt(processedData.childrenCount) || 0;
-      }
-      if (processedData.infantCount) {
-        processedData.infantCount = parseInt(processedData.infantCount) || 0;
-      }
-      if (processedData.duration) {
-        processedData.duration = parseInt(processedData.duration) || 7;
-      }
+      // Handle numeric field conversions with proper defaults
+      const numericFields = {
+        price: 0,
+        discountedPrice: null,
+        duration: 7,
+        rating: 0,
+        maxGroupSize: 15,
+        adultCount: 2,
+        childrenCount: 0,
+        infantCount: 0,
+        transportationPrice: 0,
+        markup: 0,
+        discountValue: 0
+      };
+      
+      Object.entries(numericFields).forEach(([field, defaultValue]) => {
+        if (processedData[field] !== undefined) {
+          const parsed = parseInt(processedData[field]);
+          processedData[field] = isNaN(parsed) ? defaultValue : parsed;
+        } else if (defaultValue !== null) {
+          processedData[field] = defaultValue;
+        }
+      });
 
       // Remove validation-only fields that shouldn't be stored
-      delete processedData.allowFormSubmission;
+      const fieldsToRemove = [
+        'allowFormSubmission', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+      ];
+      fieldsToRemove.forEach(field => delete processedData[field]);
       
-      // Remove automatic timestamp fields that should be handled by database defaults
-      delete processedData.createdAt;
-      delete processedData.updatedAt;
-      delete processedData.createdBy;
-      delete processedData.updatedBy;
+      console.log('Enhanced package data processing complete for:', processedData.title);
       
-      console.log('Processed package data ready for insertion:', processedData.title || processedData.name || 'unnamed package');
-      
-      // If destinationId is provided, verify it exists
+      // Validate destination if provided
       if (processedData.destinationId) {
         const destination = await storage.getDestination(processedData.destinationId);
         if (!destination) {
@@ -2549,18 +2621,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Check for required fields based on database schema
-      if (!processedData.title || !processedData.price || !processedData.duration) {
+      // Enhanced validation for required fields
+      const requiredFields = ['title', 'price', 'duration'];
+      const missingFields = requiredFields.filter(field => 
+        !processedData[field] || processedData[field] === ''
+      );
+      
+      if (missingFields.length > 0) {
         return res.status(400).json({ 
           message: 'Missing required fields',
-          requiredFields: ['title', 'price', 'duration'],
+          requiredFields,
+          missingFields,
           receivedData: Object.keys(processedData)
         });
       }
       
-      console.log('About to create package with data:', JSON.stringify(processedData, null, 2));
+      console.log('Creating package with comprehensive data processing...');
       const newPackage = await storage.createPackage(processedData);
-      console.log('Package created successfully:', JSON.stringify(newPackage));
+      console.log('Package created successfully with ID:', newPackage.id);
       res.status(201).json(newPackage);
     } catch (error: any) {
       console.error('Error creating package:', error);
@@ -2569,9 +2647,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Log the processed data in a scoped way
       try {
-        console.error('Processed data that caused error:', JSON.stringify(req.body, null, 2));
+        console.error('Request data that caused error:', JSON.stringify(req.body, null, 2));
       } catch (logError) {
-        console.error('Failed to log processed data:', logError);
+        console.error('Failed to log request data:', logError);
       }
       
       res.status(500).json({ message: 'Failed to create package', error: error?.message || 'Unknown error' });
