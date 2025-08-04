@@ -83,6 +83,8 @@ const CountryCityManagement = lazy(() => import("@/pages/admin/CountryCityManage
 const DestinationsManagement = lazy(() => import("@/pages/admin/DestinationsManagement"));
 const SettingsPage = lazy(() => import("@/pages/admin/SettingsPage"));
 const SliderManagement = lazy(() => import("@/pages/admin/SliderManagement"));
+const SlideCreatePage = lazy(() => import("@/pages/admin/SlideCreatePage"));
+const SlideEditPage = lazy(() => import("@/pages/admin/SlideEditPage"));
 const TranslationManagement = lazy(() => import("@/pages/admin/TranslationManagement"));
 const NavigationManager = lazy(() => import("@/pages/admin/NavigationManager"));
 const WhyChooseUsManager = lazy(() => import("@/pages/admin/WhyChooseUsManager"));
@@ -164,6 +166,8 @@ function Router() {
           <AdminRoute path="/admin/advanced-bookings" component={() => <AdvancedBookingsManagement />} />
 
           <AdminRoute path="/admin/slider" component={() => <SliderManagement />} />
+          <AdminRoute path="/admin/slider/create" component={() => <SlideCreatePage />} />
+          <AdminRoute path="/admin/slider/edit/:id" component={() => <SlideEditPage />} />
           <AdminRoute path="/admin/navigation" component={() => <NavigationManager />} />
           <AdminRoute path="/admin/homepage-sections" component={() => <HomepageSectionsManagement />} />
           <AdminRoute path="/admin" component={() => <AdminDashboard />} />
