@@ -89,6 +89,7 @@ export interface IStorage {
   // Cities
   getCity(id: number): Promise<City | undefined>;
   listCities(countryId?: number, active?: boolean): Promise<City[]>;
+  getCitiesByCountry(countryId: number): Promise<City[]>;
   createCity(city: InsertCity): Promise<City>;
   updateCity(id: number, city: Partial<InsertCity>): Promise<City | undefined>;
   deleteCity(id: number): Promise<boolean>;
@@ -423,6 +424,19 @@ export class DatabaseStorage implements IStorage {
       return await db.select().from(cities).orderBy(asc(cities.name));
     } catch (error) {
       console.error("Error listing cities:", error);
+      return [];
+    }
+  }
+
+  async getCitiesByCountry(countryId: number): Promise<City[]> {
+    try {
+      return await db
+        .select()
+        .from(cities)
+        .where(eq(cities.countryId, countryId))
+        .orderBy(asc(cities.name));
+    } catch (error) {
+      console.error("Error getting cities by country:", error);
       return [];
     }
   }
