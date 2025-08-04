@@ -730,73 +730,120 @@ export function PackageCreatorForm({
   const form = useForm<PackageFormValues>({
     resolver: zodResolver(packageFormSchema),
     defaultValues: {
-      title: "",
-      shortDescription: "",
-      overview: "",
-      price: 0,
+      title: "Sharm El Sheikh Adventure Package",
+      shortDescription: "Experience the magic of the Red Sea with diving, snorkeling, and desert adventures",
+      overview: "Discover the breathtaking beauty of Sharm El Sheikh with our comprehensive adventure package. Enjoy crystal-clear waters, world-class diving sites, vibrant coral reefs, and unforgettable desert experiences. Perfect for adventure seekers and nature lovers.",
+      price: 2500,
       markup: null,
       markupType: "percentage",
       currency: "EGP",
-      imageUrl: "",
-      galleryUrls: [],
-      duration: 1,
+      imageUrl: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=800",
+      galleryUrls: [
+        "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=800",
+        "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=800",
+        "https://images.unsplash.com/photo-1559827260-dc66d52bef19?q=80&w=800"
+      ],
+      duration: 5,
       durationType: "days",
-      rating: null,
-      reviewCount: 0,
+      rating: 4.8,
+      reviewCount: 127,
       destinationId: null,
       countryId: null,
-      cityId: null,
+      cityId: 5, // Sharm El Sheikh city ID
       categoryId: null,
       category: "",
       startDate: new Date(),
-      endDate: new Date(new Date().setDate(new Date().getDate() + 1)),
+      endDate: new Date(new Date().setDate(new Date().getDate() + 5)),
       validUntil: new Date(new Date().setMonth(new Date().getMonth() + 6)), // Default to 6 months from now
-      route: "",
+      route: "Cairo - Sharm El Sheikh - Ras Mohammed - Blue Hole - Colored Canyon",
       type: "dynamic",
       maxGroupSize: 15,
       language: "english",
-      bestTimeToVisit: "",
-      idealFor: [],
-      whatToPack: [],
-      itinerary: [],
+      bestTimeToVisit: "October to April - Perfect weather for outdoor activities and diving",
+      idealFor: ["adventure", "couples", "families"],
+      whatToPack: [
+        { item: "Sunscreen (SPF 50+)", icon: "sun", tooltip: "Essential for desert and beach activities" },
+        { item: "Diving Mask & Snorkel", icon: "waves", tooltip: "For underwater exploration" },
+        { item: "Comfortable Hiking Shoes", icon: "mountain", tooltip: "For desert trekking" },
+        { item: "Light Layers", icon: "shirt", tooltip: "Desert nights can be cool" }
+      ],
+      itinerary: [
+        {
+          day: 1,
+          title: "Arrival in Sharm El Sheikh",
+          description: "Airport transfer to hotel, welcome dinner, and orientation session about diving activities",
+          image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=400"
+        },
+        {
+          day: 2,
+          title: "Ras Mohammed National Park",
+          description: "Full day diving and snorkeling at Egypt's most famous marine reserve",
+          image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=400"
+        },
+        {
+          day: 3,
+          title: "Blue Hole & Dahab Excursion",
+          description: "Visit the legendary Blue Hole and explore the laid-back town of Dahab",
+          image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?q=80&w=400"
+        },
+        {
+          day: 4,
+          title: "Colored Canyon Adventure",
+          description: "Desert jeep safari to the stunning Colored Canyon with hiking and photography",
+          image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?q=80&w=400"
+        },
+        {
+          day: 5,
+          title: "Leisure & Departure",
+          description: "Free time at the beach, last-minute shopping, and airport transfer",
+          image: "https://images.unsplash.com/photo-1571501679898-cf5176a86e65?q=80&w=400"
+        }
+      ],
       inclusions: [],
-      includedFeatures: [],
-      excludedFeatures: [],
+      includedFeatures: ["airport_transfer", "breakfast", "tour_guide", "diving_snorkeling", "desert_safari", "entrance_fees"],
+      excludedFeatures: ["visa", "insurance", "lunch", "dinner", "drinks", "tips"],
       optionalExcursions: [],
-      travelRoute: [],
+      travelRoute: [
+        "Cairo International Airport",
+        "Sharm El Sheikh Resort",
+        "Ras Mohammed National Park",
+        "Blue Hole Dahab",
+        "Colored Canyon",
+        "Sharm El Sheikh Airport"
+      ],
       accommodationHighlights: [],
       transportationDetails: [],
-      transportation: "",
+      transportation: "private_car",
       transportationPrice: 0,
-      selectedHotels: [],
+      selectedHotels: ["4"], // Hotel ID 4 from the user's request
       rooms: [],
       tourSelection: [],
       selectedTourId: undefined,
-      selectedTourIds: [],
+      selectedTourIds: [2, 3, 4], // Tours with IDs 2, 3, 4 as requested
       adultCount: 2,
       childrenCount: 0,
       infantCount: 0,
       roomDistributionOrder: 1,
-      featured: false,
-      slug: "",
+      featured: true,
+      slug: "sharm-el-sheikh-adventure-package",
       // Policy fields
-      cancellationPolicy: "",
-      childrenPolicy: "",
-      termsAndConditions: "",
-      customText: "",
+      cancellationPolicy: "Free cancellation up to 48 hours before departure. 50% charge for cancellations within 48 hours.",
+      childrenPolicy: "Children under 12 receive 25% discount. Children under 6 are free (sharing bed with parents).",
+      termsAndConditions: "Valid passport required. Diving certification recommended but not mandatory for beginners.",
+      customText: "Perfect for first-time visitors to Sharm El Sheikh who want to experience both underwater wonders and desert adventures.",
       // Arabic fields
-      hasArabicVersion: false,
-      titleAr: "",
-      descriptionAr: "",
-      shortDescriptionAr: "",
-      overviewAr: "",
-      bestTimeToVisitAr: "",
-      includedFeaturesAr: [],
-      excludedFeaturesAr: [],
-      cancellationPolicyAr: "",
-      childrenPolicyAr: "",
-      termsAndConditionsAr: "",
-      customTextAr: "",
+      hasArabicVersion: true,
+      titleAr: "باقة مغامرات شرم الشيخ",
+      descriptionAr: "اكتشف سحر البحر الأحمر مع الغوص والغطس ومغامرات الصحراء",
+      shortDescriptionAr: "استمتع بسحر البحر الأحمر مع الغوص والغطس ومغامرات الصحراء",
+      overviewAr: "اكتشف الجمال الخلاب لشرم الشيخ مع باقة المغامرات الشاملة. استمتع بالمياه الصافية ومواقع الغوص العالمية والشعاب المرجانية النابضة بالحياة وتجارب الصحراء التي لا تُنسى.",
+      bestTimeToVisitAr: "من أكتوبر إلى أبريل - طقس مثالي للأنشطة الخارجية والغوص",
+      includedFeaturesAr: ["نقل من المطار", "الإفطار", "مرشد سياحي", "الغوص والغطس", "رحلة صحراوية", "رسوم الدخول"],
+      excludedFeaturesAr: ["التأشيرة", "التأمين", "الغداء", "العشاء", "المشروبات", "الإكراميات"],
+      cancellationPolicyAr: "إلغاء مجاني حتى 48 ساعة قبل المغادرة. رسوم 50% للإلغاء خلال 48 ساعة.",
+      childrenPolicyAr: "الأطفال تحت 12 سنة يحصلون على خصم 25%. الأطفال تحت 6 سنوات مجاناً (مشاركة السرير مع الوالدين).",
+      termsAndConditionsAr: "جواز سفر ساري المفعول مطلوب. شهادة الغوص موصى بها لكن ليست إلزامية للمبتدئين.",
+      customTextAr: "مثالية لزوار شرم الشيخ لأول مرة الذين يريدون تجربة عجائب تحت الماء ومغامرات الصحراء معاً.",
       itineraryAr: [],
       whatToPackAr: [],
     },
@@ -4117,15 +4164,14 @@ export function PackageCreatorForm({
                                 id={`hotel-${hotel.id}`}
                                 checked={
                                   Array.isArray(field.value) &&
-                                  (field.value.includes(hotel.id) || 
-                                   field.value.includes(String(hotel.id)) ||
-                                   field.value.includes(Number(hotel.id)))
+                                  (field.value.includes(String(hotel.id)) || 
+                                   field.value.includes(hotel.id))
                                 }
                                 onCheckedChange={(checked) => {
                                   const currentSelection = Array.isArray(field.value) ? field.value : [];
                                   let newSelection;
                                   if (checked) {
-                                    newSelection = [...currentSelection, hotel.id];
+                                    newSelection = [...currentSelection, String(hotel.id)];
                                   } else {
                                     newSelection = currentSelection.filter(
                                       (id) => id == hotel.id ? false : true
@@ -4339,7 +4385,7 @@ export function PackageCreatorForm({
                         <div className="space-y-6">
                           {/* Room Capacity Summary */}
                           {form.watch("rooms") &&
-                            form.watch("rooms")?.length > 0 && (
+                            form.watch("rooms") && form.watch("rooms")!.length > 0 && (
                               <div className="bg-green-50 border border-green-200 rounded-md p-4">
                                 <h4 className="text-sm font-medium text-green-900 mb-2">
                                   Selected Rooms Capacity:
@@ -5900,10 +5946,23 @@ export function PackageCreatorForm({
                                   tooltip: item.tooltip || ""
                                 })));
                               }
-                              // travelRoute
-                              form.setValue("travelRouteAr", values.travelRoute || []);
-                              // optionalExcursions
-                              form.setValue("optionalExcursionsAr", values.optionalExcursions || []);
+                              // travelRoute - Convert string array to object array
+                              if (Array.isArray(values.travelRoute)) {
+                                form.setValue("travelRouteAr", values.travelRoute.map((location, index) => ({
+                                  order: index + 1,
+                                  location: location || "",
+                                  description: `Visit ${location}`,
+                                  estimatedTime: "1-2 hours"
+                                })));
+                              }
+                              // optionalExcursions - Convert string array to object array
+                              if (Array.isArray(values.optionalExcursions)) {
+                                form.setValue("optionalExcursionsAr", values.optionalExcursions.map(excursion => ({
+                                  name: excursion || "",
+                                  price: 100,
+                                  description: `Optional ${excursion} experience`
+                                })));
+                              }
                               
                               // trigger re-render
                               setTimeout(() => {
@@ -5966,10 +6025,23 @@ export function PackageCreatorForm({
                             tooltip: item.tooltip || ""
                           })));
                         }
-                        // travelRoute
-                        form.setValue("travelRouteAr", values.travelRoute || []);
-                        // optionalExcursions
-                        form.setValue("optionalExcursionsAr", values.optionalExcursions || []);
+                        // travelRoute - Convert string array to object array
+                        if (Array.isArray(values.travelRoute)) {
+                          form.setValue("travelRouteAr", values.travelRoute.map((location, index) => ({
+                            order: index + 1,
+                            location: location || "",
+                            description: `Visit ${location}`,
+                            estimatedTime: "1-2 hours"
+                          })));
+                        }
+                        // optionalExcursions - Convert string array to object array
+                        if (Array.isArray(values.optionalExcursions)) {
+                          form.setValue("optionalExcursionsAr", values.optionalExcursions.map(excursion => ({
+                            name: excursion || "",
+                            price: 100,
+                            description: `Optional ${excursion} experience`
+                          })));
+                        }
                         
                         // trigger re-render
                         setTimeout(() => {

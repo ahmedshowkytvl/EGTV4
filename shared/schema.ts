@@ -377,32 +377,37 @@ export const favorites = pgTable(
 // Tours table
 export const tours = pgTable("tours", {
   id: serial("id").primaryKey(),
-  title: text("title"), // Primary display title
+  title: text("title").notNull(), // Primary display title (required)
   name: text("name").notNull(),    // Secondary name field (backward compatibility)
   description: text("description"),
-  imageUrl: text("image_url"),
-  galleryUrls: json("gallery_urls"), // Using native JSON in PostgreSQL
   destinationId: integer("destination_id").references(() => destinations.id),
-  tripType: text("trip_type"),
   duration: integer("duration").notNull(),
-  date: timestamp("date"),
-  numPassengers: integer("num_passengers"),
   price: integer("price").notNull(),
-  discountedPrice: integer("discounted_price"),
-  included: json("included"), // Using native JSON in PostgreSQL
-  excluded: json("excluded"), // Using native JSON in PostgreSQL
-  itinerary: json("itinerary"), // Changed to json to match DB
-  maxGroupSize: integer("max_group_size"),
+  maxCapacity: integer("max_capacity"),
+  adultPrice: integer("adult_price"),
+  childPrice: integer("child_price"),
+  infantPrice: integer("infant_price"),
+  imageUrl: text("image_url"),
+  active: boolean("active").default(true),
   featured: boolean("featured").default(false),
-  rating: doublePrecision("rating"),
-  reviewCount: integer("review_count").default(0),
-  status: text("status").default("active"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   createdBy: integer("created_by").references(() => users.id),
   updatedBy: integer("updated_by").references(() => users.id),
+  currency: text("currency").default("EGP").notNull(),
+  galleryUrls: json("gallery_urls"), // Using native JSON in PostgreSQL
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
+  tripType: text("trip_type"),
+  numPassengers: integer("num_passengers"),
+  discountedPrice: integer("discounted_price"),
+  included: json("included"), // Using native JSON in PostgreSQL
+  excluded: json("excluded"), // Using native JSON in PostgreSQL
+  itinerary: text("itinerary"),
+  maxGroupSize: integer("max_group_size"),
+  rating: doublePrecision("rating"),
+  reviewCount: integer("review_count").default(0),
+  status: text("status").default("active"),
   // Arabic version fields
   nameAr: text("name_ar"),
   descriptionAr: text("description_ar"),
@@ -412,12 +417,7 @@ export const tours = pgTable("tours", {
   hasArabicVersion: boolean("has_arabic_version").default(false),
   categoryId: integer("category_id").references(() => tourCategories.id),
   durationType: text("duration_type").default("days").notNull(),
-  active: boolean("active").default(true),
-  maxCapacity: integer("max_capacity"),
-  adultPrice: integer("adult_price"), // Changed to decimal to match DB
-  childPrice: integer("child_price"),
-  infantPrice: integer("infant_price"),
-  currency: text("currency").default("EGP").notNull(),
+  date: timestamp("date"),
   cancellationPolicy: text("cancellation_policy"),
   termsAndConditions: text("terms_and_conditions"),
 });
@@ -1418,7 +1418,6 @@ export const insertFavoriteSchema = createInsertSchema(favorites).pick({
 export const insertTourSchema = createInsertSchema(tours)
   .pick({
     name: true,
-    title: true,
     description: true,
     destinationId: true,
     duration: true,

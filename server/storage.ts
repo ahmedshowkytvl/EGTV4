@@ -661,101 +661,53 @@ export class DatabaseStorage implements IStorage {
 
   async createPackage(pkg: InsertPackage): Promise<Package> {
     try {
-      // تحويل البيانات إلى التنسيق المطلوب للقاعدة
-      const packageData: any = {
-        title: pkg.title || 'Untitled Package',
-        price: pkg.price || 0,
-        duration: pkg.duration || 1,
-        duration_type: pkg.durationType || 'days',
-        currency: pkg.currency || 'EGP',
-        featured: pkg.featured || false,
-        type: pkg.type || 'package',
-        created_at: new Date(),
-        updated_at: new Date()
-      };
-
-      // إضافة جميع الحقول الاختيارية إذا كانت موجودة
-      if (pkg.titleAr !== undefined) packageData.title_ar = pkg.titleAr;
-      if (pkg.description !== undefined) packageData.description = pkg.description;
-      if (pkg.descriptionAr !== undefined) packageData.description_ar = pkg.descriptionAr;
-      if (pkg.shortDescription !== undefined) packageData.short_description = pkg.shortDescription;
-      if (pkg.shortDescriptionAr !== undefined) packageData.short_description_ar = pkg.shortDescriptionAr;
-      if (pkg.overview !== undefined) packageData.overview = pkg.overview;
-      if (pkg.overviewAr !== undefined) packageData.overview_ar = pkg.overviewAr;
-      if (pkg.discountedPrice !== undefined) packageData.discounted_price = pkg.discountedPrice;
-      if (pkg.imageUrl !== undefined) packageData.image_url = pkg.imageUrl;
-      if (pkg.galleryUrls !== undefined) packageData.gallery_urls = pkg.galleryUrls;
-      if (pkg.rating !== undefined) packageData.rating = pkg.rating;
-      if (pkg.reviewCount !== undefined) packageData.review_count = pkg.reviewCount;
-      if (pkg.destinationId !== undefined) packageData.destination_id = pkg.destinationId;
-      if (pkg.countryId !== undefined) packageData.country_id = pkg.countryId;
-      if (pkg.cityId !== undefined) packageData.city_id = pkg.cityId;
-      if (pkg.categoryId !== undefined) packageData.category_id = pkg.categoryId;
-      if (pkg.category !== undefined) packageData.category = pkg.category;
-      if (pkg.slug !== undefined) packageData.slug = pkg.slug;
-      if (pkg.route !== undefined) packageData.route = pkg.route;
-      if (pkg.idealFor !== undefined) packageData.ideal_for = pkg.idealFor;
-      if (pkg.tourSelection !== undefined) packageData.tour_selection = pkg.tourSelection;
-      if (pkg.selectedTourId !== undefined) packageData.selected_tour_id = pkg.selectedTourId;
-      if (pkg.includedFeatures !== undefined) packageData.included_features = pkg.includedFeatures;
-      if (pkg.optionalExcursions !== undefined) packageData.optional_excursions = pkg.optionalExcursions;
-      if (pkg.excludedFeatures !== undefined) packageData.excluded_features = pkg.excludedFeatures;
-      if (pkg.itinerary !== undefined) packageData.itinerary = pkg.itinerary;
-      if (pkg.whatToPack !== undefined) packageData.what_to_pack = pkg.whatToPack;
-      if (pkg.travelRoute !== undefined) packageData.travel_route = pkg.travelRoute;
-      if (pkg.accommodationHighlights !== undefined) packageData.accommodation_highlights = pkg.accommodationHighlights;
-      if (pkg.transportationDetails !== undefined) packageData.transportation_details = pkg.transportationDetails;
-      if (pkg.transportation !== undefined) packageData.transportation = pkg.transportation;
-      if (pkg.transportationPrice !== undefined) packageData.transportation_price = pkg.transportationPrice;
-      if (pkg.pricingMode !== undefined) packageData.pricing_mode = pkg.pricingMode;
-      if (pkg.startDate !== undefined) packageData.start_date = pkg.startDate;
-      if (pkg.endDate !== undefined) packageData.end_date = pkg.endDate;
-      if (pkg.validUntil !== undefined) packageData.valid_until = pkg.validUntil;
-      if (pkg.adultCount !== undefined) packageData.adult_count = pkg.adultCount;
-      if (pkg.childrenCount !== undefined) packageData.children_count = pkg.childrenCount;
-      if (pkg.infantCount !== undefined) packageData.infant_count = pkg.infantCount;
-      if (pkg.roomDistributionOrder !== undefined) packageData.room_distribution_order = pkg.roomDistributionOrder;
-      if (pkg.maxGroupSize !== undefined) packageData.max_group_size = pkg.maxGroupSize;
-      if (pkg.language !== undefined) packageData.language = pkg.language;
-      if (pkg.bestTimeToVisit !== undefined) packageData.best_time_to_visit = pkg.bestTimeToVisit;
-      if (pkg.selectedHotels !== undefined) packageData.selected_hotels = pkg.selectedHotels;
-      if (pkg.rooms !== undefined) packageData.rooms = pkg.rooms;
-      if (pkg.cancellationPolicy !== undefined) packageData.cancellation_policy = pkg.cancellationPolicy;
-      if (pkg.childrenPolicy !== undefined) packageData.children_policy = pkg.childrenPolicy;
-      if (pkg.termsAndConditions !== undefined) packageData.terms_and_conditions = pkg.termsAndConditions;
-      if (pkg.excludedItems !== undefined) packageData.excluded_items = pkg.excludedItems;
-      if (pkg.customText !== undefined) packageData.custom_text = pkg.customText;
-      if (pkg.markup !== undefined) packageData.markup = pkg.markup;
-      if (pkg.markupType !== undefined) packageData.markup_type = pkg.markupType;
-      if (pkg.discountType !== undefined) packageData.discount_type = pkg.discountType;
-      if (pkg.discountValue !== undefined) packageData.discount_value = pkg.discountValue;
-      if (pkg.hasArabicVersion !== undefined) packageData.has_arabic_version = pkg.hasArabicVersion;
-      if (pkg.bestTimeToVisitAr !== undefined) packageData.best_time_to_visit_ar = pkg.bestTimeToVisitAr;
-      if (pkg.cancellationPolicyAr !== undefined) packageData.cancellation_policy_ar = pkg.cancellationPolicyAr;
-      if (pkg.childrenPolicyAr !== undefined) packageData.children_policy_ar = pkg.childrenPolicyAr;
-      if (pkg.termsAndConditionsAr !== undefined) packageData.terms_and_conditions_ar = pkg.termsAndConditionsAr;
-      if (pkg.customTextAr !== undefined) packageData.custom_text_ar = pkg.customTextAr;
-      if (pkg.includedFeaturesAr !== undefined) packageData.included_features_ar = pkg.includedFeaturesAr;
-      if (pkg.excludedFeaturesAr !== undefined) packageData.excluded_features_ar = pkg.excludedFeaturesAr;
-      if (pkg.idealForAr !== undefined) packageData.ideal_for_ar = pkg.idealForAr;
-      if (pkg.itineraryAr !== undefined) packageData.itinerary_ar = pkg.itineraryAr;
-      if (pkg.whatToPackAr !== undefined) packageData.what_to_pack_ar = pkg.whatToPackAr;
-      if (pkg.travelRouteAr !== undefined) packageData.travel_route_ar = pkg.travelRouteAr;
-      if (pkg.optionalExcursionsAr !== undefined) packageData.optional_excursions_ar = pkg.optionalExcursionsAr;
-      if (pkg.createdBy !== undefined) packageData.created_by = pkg.createdBy;
-      if (pkg.updatedBy !== undefined) packageData.updated_by = pkg.updatedBy;
-
-      // إنشاء قائمة الأعمدة والقيم
-      const columns = Object.keys(packageData);
-      const values = Object.values(packageData);
-      const placeholders = columns.map((_, index) => `$${index + 1}`).join(', ');
-
       const result = await pool.query(`
-        INSERT INTO packages (${columns.join(', ')})
-        VALUES (${placeholders})
-        RETURNING *
-      `, values);
-
+        INSERT INTO packages (
+          title, short_description, overview, price, discounted_price, currency, 
+          image_url, gallery_urls, duration, duration_type, rating, review_count,
+          destination_id, country_id, city_id, category_id, category, featured, type,
+          inclusions, slug, route, ideal_for, tour_selection, selected_tour_id,
+          included_features, optional_excursions, excluded_features, itinerary,
+          what_to_pack, travel_route, accommodation_highlights, transportation_details,
+          transportation, transportation_price, pricing_mode, start_date, end_date,
+          valid_until, adult_count, children_count, infant_count, room_distribution_order,
+          max_group_size, language, best_time_to_visit, selected_hotels, rooms,
+          cancellation_policy, children_policy, terms_and_conditions, excluded_items,
+          custom_text, markup, markup_type, discount_type, discount_value,
+          has_arabic_version, title_ar, description_ar, short_description_ar,
+          overview_ar, best_time_to_visit_ar, cancellation_policy_ar, children_policy_ar,
+          terms_and_conditions_ar, custom_text_ar, included_features_ar,
+          excluded_features_ar, ideal_for_ar, itinerary_ar, what_to_pack_ar,
+          travel_route_ar, optional_excursions_ar
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+          $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36,
+          $37, $38, $39, $40, $41, $42, $43, $44, $45, $46, $47, $48, $49, $50, $51, $52, $53,
+          $54, $55, $56, $57, $58, $59, $60, $61, $62, $63, $64, $65, $66, $67, $68, $69, $70
+        ) RETURNING *
+      `, [
+        pkg.title, pkg.shortDescription, pkg.overview, pkg.price, pkg.discountedPrice,
+        pkg.currency, pkg.imageUrl, JSON.stringify(pkg.galleryUrls), pkg.duration,
+        pkg.durationType, pkg.rating, pkg.reviewCount, pkg.destinationId, pkg.countryId,
+        pkg.cityId, pkg.categoryId, pkg.category, pkg.featured, pkg.type,
+        JSON.stringify(pkg.inclusions), pkg.slug, pkg.route, JSON.stringify(pkg.idealFor),
+        JSON.stringify(pkg.tourSelection), pkg.selectedTourId, JSON.stringify(pkg.includedFeatures),
+        JSON.stringify(pkg.optionalExcursions), JSON.stringify(pkg.excludedFeatures),
+        JSON.stringify(pkg.itinerary), JSON.stringify(pkg.whatToPack), JSON.stringify(pkg.travelRoute),
+        JSON.stringify(pkg.accommodationHighlights), JSON.stringify(pkg.transportationDetails),
+        pkg.transportation, pkg.transportationPrice, pkg.pricingMode, pkg.startDate,
+        pkg.endDate, pkg.validUntil, pkg.adultCount, pkg.childrenCount, pkg.infantCount,
+        pkg.roomDistributionOrder, pkg.maxGroupSize, pkg.language, pkg.bestTimeToVisit,
+        JSON.stringify(pkg.selectedHotels), JSON.stringify(pkg.rooms), pkg.cancellationPolicy,
+        pkg.childrenPolicy, pkg.termsAndConditions, JSON.stringify(pkg.excludedItems),
+        pkg.customText, pkg.markup, pkg.markupType, pkg.discountType, pkg.discountValue,
+        pkg.hasArabicVersion, pkg.titleAr, pkg.descriptionAr, pkg.shortDescriptionAr,
+        pkg.overviewAr, pkg.bestTimeToVisitAr, pkg.cancellationPolicyAr, pkg.childrenPolicyAr,
+        pkg.termsAndConditionsAr, pkg.customTextAr, JSON.stringify(pkg.includedFeaturesAr),
+        JSON.stringify(pkg.excludedFeaturesAr), JSON.stringify(pkg.idealForAr),
+        JSON.stringify(pkg.itineraryAr), JSON.stringify(pkg.whatToPackAr),
+        JSON.stringify(pkg.travelRouteAr), JSON.stringify(pkg.optionalExcursionsAr)
+      ]);
       return result.rows[0];
     } catch (error) {
       console.error("Error creating package:", error);
