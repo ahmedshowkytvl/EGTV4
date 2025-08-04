@@ -260,7 +260,7 @@ const packageFormSchema = z.object({
   titleAr: z.string().optional(),
   descriptionAr: z.string().optional(),
   shortDescriptionAr: z.string().optional(),
-  overviewAr: z.string().optional(),
+
   bestTimeToVisitAr: z.string().optional(),
   cancellationPolicyAr: z.string().optional(),
   childrenPolicyAr: z.string().optional(),
@@ -879,7 +879,7 @@ export function PackageCreatorForm({
       titleAr: "باقة مغامرات شرم الشيخ",
       descriptionAr: "اكتشف سحر البحر الأحمر مع الغوص والغطس ومغامرات الصحراء",
       shortDescriptionAr: "استمتع بسحر البحر الأحمر مع الغوص والغطس ومغامرات الصحراء",
-      overviewAr: "اكتشف الجمال الخلاب لشرم الشيخ مع باقة المغامرات الشاملة. استمتع بالمياه الصافية ومواقع الغوص العالمية والشعاب المرجانية النابضة بالحياة وتجارب الصحراء التي لا تُنسى.",
+
       bestTimeToVisitAr: "من أكتوبر إلى أبريل - طقس مثالي للأنشطة الخارجية والغوص",
       includedFeaturesAr: [
         "النقل من وإلى المطار",
@@ -1020,7 +1020,7 @@ export function PackageCreatorForm({
         // Basic package information
         title: formData.title,
         shortDescription: formData.shortDescription || "",
-        overview: formData.overview || "",
+        description: formData.overview || "", // Map overview to description field
         price: formData.price || 0,
         // Map markup fields to existing database schema
         discountType: formData.markupType || "percentage",
@@ -1103,7 +1103,6 @@ export function PackageCreatorForm({
         customText: formData.customText || "",
 
         // Additional metadata
-        rating: 45,
         featured: true,
         type: "dynamic", // Always set as dynamic for packages created via /admin/packages/create
 
@@ -1112,7 +1111,6 @@ export function PackageCreatorForm({
         titleAr: formData.titleAr || "",
         descriptionAr: formData.descriptionAr || "",
         shortDescriptionAr: formData.shortDescriptionAr || "",
-        overviewAr: formData.overviewAr || "",
         bestTimeToVisitAr: formData.bestTimeToVisitAr || "",
         includedFeaturesAr: formData.includedFeaturesAr || [],
         excludedFeaturesAr: formData.excludedFeaturesAr || [],
@@ -1132,7 +1130,7 @@ export function PackageCreatorForm({
       console.log("📦 Payload Basic Info:", {
         title: packagePayload.title,
         shortDescription: packagePayload.shortDescription,
-        overview: packagePayload.overview,
+        description: packagePayload.description,
         bestTimeToVisit: packagePayload.bestTimeToVisit,
       });
       
@@ -1154,7 +1152,6 @@ export function PackageCreatorForm({
         hasArabicVersion: packagePayload.hasArabicVersion,
         titleAr: packagePayload.titleAr || "NOT SENT",
         shortDescriptionAr: packagePayload.shortDescriptionAr || "NOT SENT",
-        overviewAr: packagePayload.overviewAr || "NOT SENT",
         bestTimeToVisitAr: packagePayload.bestTimeToVisitAr || "NOT SENT",
         cancellationPolicyAr: packagePayload.cancellationPolicyAr || "NOT SENT",
         childrenPolicyAr: packagePayload.childrenPolicyAr || "NOT SENT",
@@ -1674,7 +1671,6 @@ export function PackageCreatorForm({
           hasArabicVersion: existingPackageData.hasArabicVersion,
           titleAr: existingPackageData.titleAr || "NOT FOUND",
           shortDescriptionAr: existingPackageData.shortDescriptionAr || "NOT FOUND",
-          overviewAr: existingPackageData.overviewAr || "NOT FOUND",
           bestTimeToVisitAr: existingPackageData.bestTimeToVisitAr || "NOT FOUND",
           cancellationPolicyAr: existingPackageData.cancellationPolicyAr || "NOT FOUND",
           childrenPolicyAr: existingPackageData.childrenPolicyAr || "NOT FOUND",
@@ -1764,7 +1760,6 @@ export function PackageCreatorForm({
           titleAr: existingPackageData.titleAr || "",
           descriptionAr: existingPackageData.descriptionAr || "",
           shortDescriptionAr: existingPackageData.shortDescriptionAr || "",
-          overviewAr: existingPackageData.overviewAr || "",
           bestTimeToVisitAr: existingPackageData.bestTimeToVisitAr || "",
           includedFeaturesAr: parsedIncludedFeaturesAr,
           excludedFeaturesAr: parsedExcludedFeaturesAr,
@@ -1838,7 +1833,6 @@ export function PackageCreatorForm({
           titleAr: existingPackageData.titleAr || "",
           descriptionAr: existingPackageData.descriptionAr || "",
           shortDescriptionAr: existingPackageData.shortDescriptionAr || "",
-          overviewAr: existingPackageData.overviewAr || "",
           bestTimeToVisitAr: existingPackageData.bestTimeToVisitAr || "",
           cancellationPolicyAr: existingPackageData.cancellationPolicyAr || "",
           childrenPolicyAr: existingPackageData.childrenPolicyAr || "",
@@ -1850,7 +1844,6 @@ export function PackageCreatorForm({
         form.setValue("titleAr", existingPackageData.titleAr || "");
         form.setValue("descriptionAr", existingPackageData.descriptionAr || "");
         form.setValue("shortDescriptionAr", existingPackageData.shortDescriptionAr || "");
-        form.setValue("overviewAr", existingPackageData.overviewAr || "");
         form.setValue("bestTimeToVisitAr", existingPackageData.bestTimeToVisitAr || "");
         form.setValue("cancellationPolicyAr", existingPackageData.cancellationPolicyAr || "");
         form.setValue("childrenPolicyAr", existingPackageData.childrenPolicyAr || "");
@@ -1953,7 +1946,6 @@ export function PackageCreatorForm({
           form.trigger("titleAr");
           form.trigger("descriptionAr");
           form.trigger("shortDescriptionAr");
-          form.trigger("overviewAr");
           form.trigger("bestTimeToVisitAr");
           form.trigger("cancellationPolicyAr");
           form.trigger("childrenPolicyAr");
@@ -2007,7 +1999,6 @@ export function PackageCreatorForm({
           hasArabicVersion: currentFormData.hasArabicVersion,
           titleAr: currentFormData.titleAr || "NOT SET",
           shortDescriptionAr: currentFormData.shortDescriptionAr || "NOT SET",
-          overviewAr: currentFormData.overviewAr || "NOT SET",
           bestTimeToVisitAr: currentFormData.bestTimeToVisitAr || "NOT SET",
           cancellationPolicyAr: currentFormData.cancellationPolicyAr || "NOT SET",
           childrenPolicyAr: currentFormData.childrenPolicyAr || "NOT SET",
@@ -2830,7 +2821,6 @@ export function PackageCreatorForm({
             form.setValue("shortDescriptionAr", translation);
             break;
           case 'overview':
-            form.setValue("overviewAr", translation);
             break;
           case 'bestTimeToVisit':
             form.setValue("bestTimeToVisitAr", translation);
@@ -6027,7 +6017,6 @@ export function PackageCreatorForm({
                               form.setValue("titleAr", values.title || "");
                               form.setValue("shortDescriptionAr", values.shortDescription || "");
                               form.setValue("descriptionAr", values.shortDescription || "");
-                              form.setValue("overviewAr", values.overview || "");
                               form.setValue("bestTimeToVisitAr", values.bestTimeToVisit || "");
                               form.setValue("cancellationPolicyAr", values.cancellationPolicy || "");
                               form.setValue("childrenPolicyAr", values.childrenPolicy || "");
@@ -6107,7 +6096,6 @@ export function PackageCreatorForm({
                         form.setValue("titleAr", values.title || "");
                         form.setValue("shortDescriptionAr", values.shortDescription || "");
                         form.setValue("descriptionAr", values.shortDescription || "");
-                        form.setValue("overviewAr", values.overview || "");
                         form.setValue("bestTimeToVisitAr", values.bestTimeToVisit || "");
                         form.setValue("cancellationPolicyAr", values.cancellationPolicy || "");
                         form.setValue("childrenPolicyAr", values.childrenPolicy || "");
@@ -6286,24 +6274,7 @@ export function PackageCreatorForm({
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="overviewAr"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Arabic Overview</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              {...field} 
-                              placeholder="نظرة عامة بالعربية"
-                              dir="rtl"
-                              className="text-right min-h-[100px]"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+
 
                     <FormField
                       control={form.control}

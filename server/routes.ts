@@ -2586,7 +2586,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         price: 0,
         discountedPrice: null,
         duration: 7,
-        rating: 0,
         maxGroupSize: 15,
         adultCount: 2,
         childrenCount: 0,
@@ -2673,7 +2672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Remove any unexpected fields that are not in the schema
       const allowedFields = [
         'title', 'shortDescription', 'overview', 'price', 'discountedPrice', 'currency',
-        'imageUrl', 'galleryUrls', 'duration', 'durationType', 'rating', 'reviewCount',
+        'imageUrl', 'galleryUrls', 'duration', 'durationType', 'reviewCount',
         'destinationId', 'countryId', 'cityId', 'categoryId', 'category', 'featured', 'type',
         'inclusions', 'slug', 'route', 'idealFor', 'tourSelection', 'selectedTourId',
         'includedFeatures', 'optionalExcursions', 'excludedFeatures', 'itinerary',
@@ -3172,7 +3171,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (processedData.maxCapacity) processedData.maxCapacity = parseInt(processedData.maxCapacity);
       if (processedData.maxGroupSize) processedData.maxGroupSize = parseInt(processedData.maxGroupSize);
       if (processedData.numPassengers) processedData.numPassengers = parseInt(processedData.numPassengers);
-      if (processedData.rating) processedData.rating = parseFloat(processedData.rating);
       if (processedData.reviewCount) processedData.reviewCount = parseInt(processedData.reviewCount);
       
       // Convert ID fields to numbers

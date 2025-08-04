@@ -73,3 +73,22 @@ Preferred communication style: Simple, everyday language.
   - API processing: Removed field defaults and let undefined JSON fields be omitted from insert
   - Column types verified: `galleryUrls`(json), `idealFor`(jsonb), `includedFeatures`(jsonb), `excludedFeatures`(jsonb), `inclusions`(json)
 - **Result**: Package creation now works correctly with all JSON array fields functioning properly
+
+### Package Form Field Mapping Fix (Aug 4, 2025)
+- **Issue**: Overview field (id=package-overview) was not saving to database description field, plus unnecessary Arabic Overview input field, plus database errors from non-existent rating column
+- **Root Cause**: Form payload was mapping `overview` field instead of `description` for database storage, and backend code was attempting to insert rating values into non-existent database column
+- **Solution**:
+  - Fixed payload mapping: `overview: formData.overview` → `description: formData.overview`
+  - Removed Arabic Overview input field from form UI completely
+  - Cleaned up all `overviewAr` references from schema, payload, and form handling
+  - Systematically removed all `rating` field references from entire codebase
+- **Technical Details**:
+  - Updated SimplePackageForm.tsx payload mapping in packageMutation
+  - Removed overviewAr from form schema validation, UI components, and data processing
+  - Removed rating field from:
+    - Frontend form payload processing
+    - Backend routes.ts (processing and allowedFields array)
+    - Backend storage.ts (package creation operations)
+    - Database schema definition (shared/schema.ts)
+    - Hardcoded numeric field defaults
+- **Result**: Overview field correctly saves to database description field, cleaner form without Arabic Overview input, and no database compatibility errors

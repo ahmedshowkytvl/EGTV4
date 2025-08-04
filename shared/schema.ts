@@ -228,7 +228,6 @@ export const packages = pgTable("packages", {
   galleryUrls: json("gallery_urls"), // Using native JSON in PostgreSQL
   duration: integer("duration").notNull(),
   durationType: text("duration_type").default("days").notNull(),
-  rating: integer("rating"),
   reviewCount: integer("review_count").default(0),
   destinationId: integer("destination_id").references(() => destinations.id),
   countryId: integer("country_id").references(() => countries.id),

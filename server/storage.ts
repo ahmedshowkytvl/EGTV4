@@ -709,7 +709,6 @@ export class DatabaseStorage implements IStorage {
       if (pkg.galleryUrls) packageData.galleryUrls = pkg.galleryUrls;
       if (pkg.duration !== undefined) packageData.duration = pkg.duration;
       if (pkg.durationType) packageData.durationType = pkg.durationType;
-      if (pkg.rating !== undefined) packageData.rating = pkg.rating;
       if (pkg.reviewCount !== undefined) packageData.reviewCount = pkg.reviewCount;
       
       // Location fields
