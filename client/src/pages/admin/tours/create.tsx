@@ -1,3 +1,4 @@
+import { X, Check } from "lucide-react";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,61 +49,39 @@ import {
   ArrowLeft,
   Loader2,
   Clock,
-  Calendar,
   Plus,
-  X,
   Languages,
   MapPin,
-  Upload,
-  Image as ImageIcon,
 } from "lucide-react";
+import { ImageUploader } from '@/components/ui/image-uploader';
 
 const formSchema = z.object({
-  // Basic Information
   name: z.string().min(3, "Tour name must be at least 3 characters"),
-  title: z.string().optional(), // Add title field
+  title: z.string().optional(),
   description: z.string().min(20, "Description must be at least 20 characters"),
   destinationId: z.string().min(1, "Please select a destination"),
   categoryId: z.string().optional(),
-
-  // Duration and Timing
   duration: z.string().min(1, "Duration is required"),
   durationType: z.enum(["days", "hours", "Days", "Hours"]).default("days"),
-
-  // Pricing
   price: z.string().min(1, "Price is required"),
   currency: z.string().default("EGP"),
   discountedPrice: z.string().optional(),
-  
-  // Individual Pricing Rules
   adultPrice: z.string().optional(),
   childPrice: z.string().optional(),
   infantPrice: z.string().optional(),
-
-  // Capacity and Group Size
   maxCapacity: z.string().optional(),
   maxGroupSize: z.string().optional(),
   numPassengers: z.string().optional(),
-
-  // Content Details
   itinerary: z.string().optional(),
   included: z.array(z.string()).default([]),
   excluded: z.array(z.string()).default([]),
-
-  // Media
   imageUrl: z.string().optional(),
   galleryUrls: z.array(z.string()).default([]),
-
-  // Settings
   active: z.boolean().default(true),
   featured: z.boolean().default(false),
   tripType: z.string().optional(),
-
-  // Ratings
   rating: z.string().optional(),
   reviewCount: z.string().optional(),
-
-  // Arabic Version
   nameAr: z.string().optional(),
   descriptionAr: z.string().optional(),
   itineraryAr: z.string().optional(),
@@ -118,15 +97,14 @@ export default function CreateTour() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("basic");
+  // Modern state for images
+  const [mainImage, setMainImage] = useState<string>("");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  // Included/Excluded items
   const [includedItems, setIncludedItems] = useState<string[]>([]);
   const [excludedItems, setExcludedItems] = useState<string[]>([]);
   const [includedItemsAr, setIncludedItemsAr] = useState<string[]>([]);
   const [excludedItemsAr, setExcludedItemsAr] = useState<string[]>([]);
-  const [galleryImages, setGalleryImages] = useState<string[]>([]);
-  const [mainImageFile, setMainImageFile] = useState<File | null>(null);
-  const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
-  const [uploadingMain, setUploadingMain] = useState(false);
-  const [uploadingGallery, setUploadingGallery] = useState(false);
 
   const form = useForm<TourFormValues>({
     resolver: zodResolver(formSchema),
@@ -177,358 +155,108 @@ export default function CreateTour() {
     queryKey: ["/api/tour-categories"],
     queryFn: async () => {
       const response = await fetch("/api/tour-categories");
-      if (!response.ok) {
-        throw new Error("Failed to fetch tour categories");
-      }
-      const data = await response.json();
-      console.log("Tour categories fetched:", data);
-      return data;
+      if (!response.ok) throw new Error("Failed to fetch tour categories");
+      return response.json();
     },
-    staleTime: 0, // Always fetch fresh data
+    staleTime: 5 * 60 * 1000,
   });
-
-  // Add debugging for tour categories
-  React.useEffect(() => {
-    console.log("Tour categories query state:", {
-      isLoading: tourCategoriesQuery.isLoading,
-      error: tourCategoriesQuery.error,
-      data: tourCategoriesQuery.data,
-      isSuccess: tourCategoriesQuery.isSuccess,
-    });
-  }, [tourCategoriesQuery.isLoading, tourCategoriesQuery.error, tourCategoriesQuery.data]);
 
   // Create tour mutation
   const createTourMutation = useMutation({
     mutationFn: async (data: TourFormValues) => {
-      // Convert form data to proper types
       const tourData = {
         ...data,
-        title: data.name, // CRITICAL FIX: Set title from name field
+        title: data.name,
+        tour_name: data.name,
         destinationId: parseInt(data.destinationId),
         duration: parseInt(data.duration),
-        price: Math.round(parseFloat(data.price) * 100), // Convert to cents
-        maxCapacity:
-          data.maxCapacity && data.maxCapacity.trim()
-            ? parseInt(data.maxCapacity)
-            : undefined,
-        numPassengers:
-          data.numPassengers && data.numPassengers.trim()
-            ? parseInt(data.numPassengers)
-            : undefined,
-        discountedPrice:
-          data.discountedPrice && data.discountedPrice.trim()
-            ? Math.round(parseFloat(data.discountedPrice) * 100)
-            : undefined,
-        adultPrice:
-          data.adultPrice && data.adultPrice.trim()
-            ? Math.round(parseFloat(data.adultPrice) * 100)
-            : undefined,
-        childPrice:
-          data.childPrice && data.childPrice.trim()
-            ? Math.round(parseFloat(data.childPrice) * 100)
-            : undefined,
-        infantPrice:
-          data.infantPrice && data.infantPrice.trim()
-            ? Math.round(parseFloat(data.infantPrice) * 100)
-            : undefined,
-        maxGroupSize:
-          data.maxGroupSize && data.maxGroupSize.trim()
-            ? parseInt(data.maxGroupSize)
-            : undefined,
-        rating:
-          data.rating && data.rating.trim()
-            ? parseFloat(data.rating)
-            : undefined,
-        reviewCount:
-          data.reviewCount && data.reviewCount.trim()
-            ? parseInt(data.reviewCount)
-            : undefined,
-        categoryId:
-          data.categoryId && data.categoryId.trim()
-            ? parseInt(data.categoryId)
-            : undefined,
+        duration_type: data.durationType,
+        price: Math.round(parseFloat(data.price) * 100),
+        maxCapacity: data.maxCapacity && data.maxCapacity.trim() ? parseInt(data.maxCapacity) : undefined,
+        numPassengers: data.numPassengers && data.numPassengers.trim() ? parseInt(data.numPassengers) : undefined,
+        discountedPrice: data.discountedPrice && data.discountedPrice.trim() ? Math.round(parseFloat(data.discountedPrice) * 100) : undefined,
+        discounted_price: data.discountedPrice && data.discountedPrice.trim() ? Math.round(parseFloat(data.discountedPrice) * 100) : undefined,
+        adultPrice: data.adultPrice && data.adultPrice.trim() ? Math.round(parseFloat(data.adultPrice) * 100) : undefined,
+        childPrice: data.childPrice && data.childPrice.trim() ? Math.round(parseFloat(data.childPrice) * 100) : undefined,
+        infantPrice: data.infantPrice && data.infantPrice.trim() ? Math.round(parseFloat(data.infantPrice) * 100) : undefined,
+        maxGroupSize: data.maxGroupSize && data.maxGroupSize.trim() ? parseInt(data.maxGroupSize) : undefined,
+        max_group_size: data.maxGroupSize && data.maxGroupSize.trim() ? parseInt(data.maxGroupSize) : undefined,
+        rating: data.rating && data.rating.trim() ? parseFloat(data.rating) : undefined,
+        reviewCount: data.reviewCount && data.reviewCount.trim() ? parseInt(data.reviewCount) : undefined,
+        review_count: data.reviewCount && data.reviewCount.trim() ? parseInt(data.reviewCount) : undefined,
+        categoryId: data.categoryId && data.categoryId.trim() ? parseInt(data.categoryId) : undefined,
+        category_id: data.categoryId && data.categoryId.trim() ? parseInt(data.categoryId) : undefined,
         included: includedItems,
         excluded: excludedItems,
         includedAr: includedItemsAr,
         excludedAr: excludedItemsAr,
-        gallery: galleryImages, // Send as gallery, will be processed on server
-        galleryUrls: [], // Reset galleryUrls to avoid conflicts
+        imageUrl: mainImage,
+        image_url: mainImage,
+        galleryUrls: galleryImages,
+        gallery_urls: galleryImages,
+        itinerary: data.itinerary || null,
+        tripType: data.tripType || null,
+        trip_type: data.tripType || null,
+        hasArabicVersion: data.hasArabicVersion || !!(data.nameAr || data.descriptionAr || data.itineraryAr),
+        has_arabic_version: data.hasArabicVersion || !!(data.nameAr || data.descriptionAr || data.itineraryAr),
+        // These are typically handled by the backend, but included for completeness
+        created_by: undefined, // Will be set by backend
+        updated_by: undefined, // Will be set by backend
       };
-
       const response = await fetch("/api/admin/tours", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(tourData),
       });
-
       if (!response.ok) {
         const error = await response.json();
         throw error;
       }
-
       return response.json();
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Tour created successfully",
+        title: t('tour.create_success', 'Success'),
+        description: t('tour.create_success_message', 'Tour created successfully'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/tours"] });
       setLocation("/admin/tours");
     },
     onError: (error: any) => {
-      const errorMessage =
-        error?.field && error?.required
-          ? `Required field missing: ${error.message}`
-          : error?.constraint
-            ? error.message
-            : error.message || "Failed to create tour";
-
       toast({
-        title: "Error creating tour",
-        description: errorMessage,
+        title: t('tour.create_error', 'Error creating tour'),
+        description: error?.message || t('tour.create_error_message', 'Failed to create tour'),
         variant: "destructive",
       });
     },
   });
 
-  // Helper functions for managing included/excluded items
+  // Included/Excluded item handlers (English & Arabic)
   const addIncludedItem = (item: string) => {
-    if (item.trim() && !includedItems.includes(item.trim())) {
-      setIncludedItems([...includedItems, item.trim()]);
-    }
+    if (item.trim() && !includedItems.includes(item.trim())) setIncludedItems([...includedItems, item.trim()]);
   };
-
-  const removeIncludedItem = (index: number) => {
-    setIncludedItems(includedItems.filter((_, i) => i !== index));
-  };
-
+  const removeIncludedItem = (index: number) => setIncludedItems(includedItems.filter((_, i) => i !== index));
   const addExcludedItem = (item: string) => {
-    if (item.trim() && !excludedItems.includes(item.trim())) {
-      setExcludedItems([...excludedItems, item.trim()]);
-    }
+    if (item.trim() && !excludedItems.includes(item.trim())) setExcludedItems([...excludedItems, item.trim()]);
   };
-
-  const removeExcludedItem = (index: number) => {
-    setExcludedItems(excludedItems.filter((_, i) => i !== index));
-  };
-
+  const removeExcludedItem = (index: number) => setExcludedItems(excludedItems.filter((_, i) => i !== index));
   const addIncludedItemAr = (item: string) => {
-    if (item.trim() && !includedItemsAr.includes(item.trim())) {
-      setIncludedItemsAr([...includedItemsAr, item.trim()]);
-    }
+    if (item.trim() && !includedItemsAr.includes(item.trim())) setIncludedItemsAr([...includedItemsAr, item.trim()]);
   };
-
-  const removeIncludedItemAr = (index: number) => {
-    setIncludedItemsAr(includedItemsAr.filter((_, i) => i !== index));
-  };
-
+  const removeIncludedItemAr = (index: number) => setIncludedItemsAr(includedItemsAr.filter((_, i) => i !== index));
   const addExcludedItemAr = (item: string) => {
-    if (item.trim() && !excludedItemsAr.includes(item.trim())) {
-      setExcludedItemsAr([...excludedItemsAr, item.trim()]);
-    }
+    if (item.trim() && !excludedItemsAr.includes(item.trim())) setExcludedItemsAr([...excludedItemsAr, item.trim()]);
   };
+  const removeExcludedItemAr = (index: number) => setExcludedItemsAr(excludedItemsAr.filter((_, i) => i !== index));
 
-  const removeExcludedItemAr = (index: number) => {
-    setExcludedItemsAr(excludedItemsAr.filter((_, i) => i !== index));
-  };
-
-  // Gallery image management
-  const addGalleryImage = (url: string) => {
-    if (url.trim() && !galleryImages.includes(url.trim())) {
-      setGalleryImages([...galleryImages, url.trim()]);
-    }
-  };
-
-  const removeGalleryImage = (index: number) => {
-    setGalleryImages(galleryImages.filter((_, i) => i !== index));
-  };
-
-  // File upload handlers
-  const uploadFile = async (file: File): Promise<string> => {
-    // Create a unique filename
-    const timestamp = Date.now();
-    const randomId = Math.random().toString(36).substring(2, 15);
-    const extension = file.name.split(".").pop() || "jpg";
-    const filename = `tour-${timestamp}-${randomId}.${extension}`;
-
-    // Create a blob URL for immediate preview
-    const blobUrl = URL.createObjectURL(file);
-
-    // Store file info for form submission
-    if (!(window as any).tempUploads) (window as any).tempUploads = [];
-    (window as any).tempUploads.push({
-      file,
-      blobUrl,
-      filename,
-      originalName: file.name,
-      size: file.size,
-    });
-
-    return blobUrl;
-  };
-
-  const handleMainImageUpload = async (file: File) => {
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      toast({
-        title: "Error",
-        description: "Please select an image file",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate file size (10MB limit)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "Error",
-        description: "File size must be less than 10MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setUploadingMain(true);
-    try {
-      const url = await uploadFile(file);
-      form.setValue("imageUrl", url);
-      setMainImageFile(file);
-      toast({
-        title: "Success",
-        description: "Main image uploaded successfully",
-      });
-    } catch (error) {
-      console.error("Main image upload error:", error);
-      toast({
-        title: "Error",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Failed to upload main image",
-        variant: "destructive",
-      });
-    } finally {
-      setUploadingMain(false);
-    }
-  };
-
-  const handleGalleryUpload = async (files: FileList) => {
-    if (!files || files.length === 0) return;
-
-    // Validate files
-    const validFiles = Array.from(files).filter((file) => {
-      if (!file.type.startsWith("image/")) {
-        toast({
-          title: "Error",
-          description: `${file.name} is not an image file`,
-          variant: "destructive",
-        });
-        return false;
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: "Error",
-          description: `${file.name} is larger than 10MB`,
-          variant: "destructive",
-        });
-        return false;
-      }
-      return true;
-    });
-
-    if (validFiles.length === 0) return;
-
-    setUploadingGallery(true);
-    try {
-      const uploadPromises = validFiles.map((file) => uploadFile(file));
-      const urls = await Promise.all(uploadPromises);
-
-      setGalleryImages([...galleryImages, ...urls]);
-      setGalleryFiles([...galleryFiles, ...validFiles]);
-
-      toast({
-        title: "Success",
-        description: `${urls.length} image(s) uploaded successfully`,
-      });
-    } catch (error) {
-      console.error("Gallery upload error:", error);
-      toast({
-        title: "Error",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Failed to upload gallery images",
-        variant: "destructive",
-      });
-    } finally {
-      setUploadingGallery(false);
-    }
-  };
-
-  const removeGalleryFile = (index: number) => {
-    setGalleryImages(galleryImages.filter((_, i) => i !== index));
-    setGalleryFiles(galleryFiles.filter((_, i) => i !== index));
-  };
-
-  const clearMainImage = () => {
-    setMainImageFile(null);
-    form.setValue("imageUrl", "");
-  };
-
+  // Final submit handler
   const onSubmit = async (data: TourFormValues) => {
     try {
-      // Convert blob URLs to proper file paths for storage
-      let finalImageUrl = data.imageUrl;
-      let finalGallery = [...galleryImages];
-
-      // Handle main image
-      if (data.imageUrl && data.imageUrl.startsWith("blob:")) {
-        const tempFile = (window as any).tempUploads?.find(
-          (upload: any) => upload.blobUrl === data.imageUrl,
-        );
-        if (tempFile) {
-          finalImageUrl = `/uploads/${tempFile.filename}`;
-        }
-      }
-
-      // Handle gallery images
-      finalGallery = finalGallery.map((url) => {
-        if (url.startsWith("blob:")) {
-          const tempFile = (window as any).tempUploads?.find(
-            (upload: any) => upload.blobUrl === url,
-          );
-          return tempFile ? `/uploads/${tempFile.filename}` : url;
-        }
-        return url;
-      });
-
-      const tourData = {
-        ...data,
-        imageUrl: finalImageUrl,
-        galleryUrls: finalGallery,
-        // Ensure required fields are properly set
-        destinationId: data.destinationId || null,
-        categoryId: data.categoryId || null,
-        tripType: data.tripType || null,
-        maxGroupSize: data.maxGroupSize || null,
-        maxCapacity: data.maxCapacity || null,
-        childPrice: data.childPrice || null,
-        infantPrice: data.infantPrice || null,
-        // Set Arabic version flag based on content
-        hasArabicVersion: !!(data.nameAr || data.descriptionAr || data.itineraryAr),
-      };
-
-      createTourMutation.mutate(tourData);
+      createTourMutation.mutate(data);
     } catch (error) {
-      console.error("Submission error:", error);
       toast({
-        title: "Error",
-        description: "Failed to submit tour. Please try again.",
+        title: t('tour.create_error', 'Error'),
+        description: t('tour.create_error_message', 'Failed to submit tour. Please try again.'),
         variant: "destructive",
       });
     }
@@ -551,73 +279,51 @@ export default function CreateTour() {
           <BreadcrumbItem>
             <BreadcrumbLink href="/admin" className="flex items-center gap-1">
               <Home size={16} />
-              <span>Dashboard</span>
+              <span>{t('dashboard', 'Dashboard')}</span>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbItem>
-            <BreadcrumbLink
-              href="/admin/tours"
-              className="flex items-center gap-1"
-            >
+            <BreadcrumbLink href="/admin/tours" className="flex items-center gap-1">
               <Map size={16} />
-              <span>Tours</span>
+              <span>{t('tour.tours', 'Tours')}</span>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbItem>
-            <span>Create New Tour</span>
+            <span>{t('tour.create_new', 'Create New Tour')}</span>
           </BreadcrumbItem>
         </Breadcrumb>
       </div>
-
       <div className="bg-white rounded-lg shadow-sm border p-6">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-zinc-800">{t('admin.tours.create_title', 'Create New Tour')}</h1>
-          <Button
-            variant="outline"
-            className="gap-1"
-            onClick={() => setLocation("/admin/tours")}
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Tours</span>
-          </Button>
+          <h1 className="text-2xl font-bold text-zinc-800">{t('tour.create_title', 'Create New Tour')}</h1>
+          <Button variant="outline" className="gap-1" onClick={() => setLocation("/admin/tours")}> <ArrowLeft size={16} /> <span>{t('tour.back_to_tours', 'Back to Tours')}</span> </Button>
         </div>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormRequiredFieldsNote />
-
             {createTourMutation.isError && (
               <FormValidationAlert
                 status="error"
-                title="Tour Creation Failed"
-                message={
-                  createTourMutation.error?.message ||
-                  "An error occurred while creating the tour."
-                }
+                title={t('tour.create_failed', 'Tour Creation Failed')}
+                message={createTourMutation.error?.message || t('tour.create_failed_message', 'An error occurred while creating the tour.')}
                 className="mb-6"
               />
             )}
-
-            <Tabs
-              value={activeTab}
-              onValueChange={setActiveTab}
-              className="w-full"
-            >
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-6">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="pricing">Pricing</TabsTrigger>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="images">Images</TabsTrigger>
-                <TabsTrigger value="content">Content</TabsTrigger>
-                <TabsTrigger value="arabic">Arabic Version</TabsTrigger>
+                <TabsTrigger value="basic">{t('tour.basic_info', 'Basic Info')}</TabsTrigger>
+                <TabsTrigger value="pricing">{t('tour.pricing', 'Pricing')}</TabsTrigger>
+                <TabsTrigger value="details">{t('tour.details', 'Details')}</TabsTrigger>
+                <TabsTrigger value="images">{t('tour.images', 'Images')}</TabsTrigger>
+                <TabsTrigger value="content">{t('tour.content', 'Content')}</TabsTrigger>
+                <TabsTrigger value="arabic">{t('tour.arabic_version', 'Arabic Version')}</TabsTrigger>
               </TabsList>
-
               <TabsContent value="basic" className="space-y-6">
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <MapPin className="h-5 w-5" />
-                      Basic Information
+                      {t('tour.basic_info', 'Basic Information')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -627,9 +333,9 @@ export default function CreateTour() {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Tour Name *</FormLabel>
+                            <FormLabel>{t('tour.tour_name', 'Tour Name')}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Enter tour name" {...field} />
+                              <Input placeholder={t('tour.enter_tour_name', 'Enter tour name')} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -641,14 +347,14 @@ export default function CreateTour() {
                         name="destinationId"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Destination *</FormLabel>
+                            <FormLabel>{t('tour.destination', 'Destination')}</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select destination" />
+                                  <SelectValue placeholder={t('tour.select_destination', 'Select destination')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
@@ -672,43 +378,25 @@ export default function CreateTour() {
                         name="categoryId"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              Category
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  console.log("Refreshing categories...");
-                                  tourCategoriesQuery.refetch();
-                                }}
-                                className="text-xs text-blue-600 hover:text-blue-800 underline"
-                              >
-                                Refresh
-                              </button>
-                            </FormLabel>
+                            <FormLabel className="flex items-center gap-2">{t('tour.category', 'Category')}</FormLabel>
                             <Select
                               onValueChange={(value) => {
-                                console.log("Category selected:", value);
                                 field.onChange(value);
                               }}
                               value={field.value || ""}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select category" />
+                                  <SelectValue placeholder={t('tour.select_category', 'Select category')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
                                 {tourCategoriesQuery.isLoading ? (
-                                  <SelectItem value="loading" disabled>
-                                    Loading categories...
-                                  </SelectItem>
+                                  <SelectItem value="loading" disabled>{t('tour.loading_categories', 'Loading categories...')}</SelectItem>
                                 ) : tourCategoriesQuery.error ? (
-                                  <SelectItem value="error" disabled>
-                                    Error loading categories: {tourCategoriesQuery.error.message}
-                                  </SelectItem>
+                                  <SelectItem value="error" disabled>{t('tour.error_loading_categories', `Error loading categories: ${tourCategoriesQuery.error.message}`)}</SelectItem>
                                 ) : tourCategoriesQuery.data && tourCategoriesQuery.data.length > 0 ? (
                                   tourCategoriesQuery.data.map((category) => {
-                                    console.log("Rendering category:", category);
                                     return (
                                       <SelectItem
                                         key={`category-${category.id}`}
@@ -719,9 +407,7 @@ export default function CreateTour() {
                                     );
                                   })
                                 ) : (
-                                  <SelectItem value="no-data" disabled>
-                                    No categories available (Data: {JSON.stringify(tourCategoriesQuery.data)})
-                                  </SelectItem>
+                                  <SelectItem value="no-data" disabled>{t('tour.no_categories_available', 'No categories available (Data: {JSON.stringify(tourCategoriesQuery.data)})')}</SelectItem>
                                 )}
                               </SelectContent>
                             </Select>
@@ -736,10 +422,10 @@ export default function CreateTour() {
                       name="description"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Description *</FormLabel>
+                          <FormLabel>{t('tour.description', 'Description')}</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Enter detailed tour description"
+                              placeholder={t('tour.enter_detailed_tour_description', 'Enter detailed tour description')}
                               className="min-h-32"
                               {...field}
                             />
@@ -762,7 +448,7 @@ export default function CreateTour() {
                               />
                             </FormControl>
                             <div className="space-y-1 leading-none">
-                              <FormLabel>Active</FormLabel>
+                              <FormLabel>{t('tour.active', 'Active')}</FormLabel>
                             </div>
                           </FormItem>
                         )}
@@ -780,7 +466,7 @@ export default function CreateTour() {
                               />
                             </FormControl>
                             <div className="space-y-1 leading-none">
-                              <FormLabel>Featured</FormLabel>
+                              <FormLabel>{t('tour.featured', 'Featured')}</FormLabel>
                             </div>
                           </FormItem>
                         )}
@@ -789,13 +475,12 @@ export default function CreateTour() {
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent value="pricing" className="space-y-6">
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Clock className="h-5 w-5" />
-                      Duration & Pricing
+                      {t('tour.duration_pricing', 'Duration & Pricing')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -805,12 +490,12 @@ export default function CreateTour() {
                         name="duration"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Duration *</FormLabel>
+                            <FormLabel>{t('tour.duration', 'Duration')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="Enter duration"
+                                placeholder={t('tour.enter_duration', 'Enter duration')}
                                 {...field}
                               />
                             </FormControl>
@@ -824,19 +509,19 @@ export default function CreateTour() {
                         name="durationType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Duration Type</FormLabel>
+                            <FormLabel>{t('tour.duration_type', 'Duration Type')}</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select type" />
+                                  <SelectValue placeholder={t('tour.select_type', 'Select type')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="days">Days</SelectItem>
-                                <SelectItem value="hours">Hours</SelectItem>
+                                <SelectItem value="days">{t('tour.days', 'Days')}</SelectItem>
+                                <SelectItem value="hours">{t('tour.hours', 'Hours')}</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -849,20 +534,20 @@ export default function CreateTour() {
                         name="currency"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Currency</FormLabel>
+                            <FormLabel>{t('tour.currency', 'Currency')}</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select currency" />
+                                  <SelectValue placeholder={t('tour.select_currency', 'Select currency')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="EGP">EGP</SelectItem>
-                                <SelectItem value="USD">USD</SelectItem>
-                                <SelectItem value="EUR">EUR</SelectItem>
+                                <SelectItem value="EGP">{t('tour.egp', 'EGP')}</SelectItem>
+                                <SelectItem value="USD">{t('tour.usd', 'USD')}</SelectItem>
+                                <SelectItem value="EUR">{t('tour.eur', 'EUR')}</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -877,13 +562,13 @@ export default function CreateTour() {
                         name="price"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Regular Price *</FormLabel>
+                            <FormLabel>{t('tour.regular_price', 'Regular Price')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                placeholder="Enter price"
+                                placeholder={t('tour.enter_price', 'Enter price')}
                                 {...field}
                               />
                             </FormControl>
@@ -897,13 +582,13 @@ export default function CreateTour() {
                         name="discountedPrice"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Discounted Price</FormLabel>
+                            <FormLabel>{t('tour.discounted_price', 'Discounted Price')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                placeholder="Enter discounted price"
+                                placeholder={t('tour.enter_discounted_price', 'Enter discounted price')}
                                 {...field}
                               />
                             </FormControl>
@@ -920,11 +605,11 @@ export default function CreateTour() {
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                         <h4 className="text-lg font-semibold text-gray-800">
-                          Individual Pricing Rules
+                          {t('tour.individual_pricing_rules', 'Individual Pricing Rules')}
                         </h4>
                       </div>
                       <p className="text-sm text-gray-600 mb-4">
-                        Set specific prices for different traveler types. Leave empty to use the regular price for all.
+                        {t('tour.set_specific_prices', 'Set specific prices for different traveler types. Leave empty to use the regular price for all.')}
                       </p>
                       
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -933,13 +618,13 @@ export default function CreateTour() {
                           name="adultPrice"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Adult Price</FormLabel>
+                              <FormLabel>{t('tour.adult_price', 'Adult Price')}</FormLabel>
                               <FormControl>
                                 <Input
                                   type="number"
                                   min="0"
                                   step="0.01"
-                                  placeholder="Enter adult price"
+                                  placeholder={t('tour.enter_adult_price', 'Enter adult price')}
                                   {...field}
                                 />
                               </FormControl>
@@ -953,13 +638,13 @@ export default function CreateTour() {
                           name="childPrice"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Child Price</FormLabel>
+                              <FormLabel>{t('tour.child_price', 'Child Price')}</FormLabel>
                               <FormControl>
                                 <Input
                                   type="number"
                                   min="0"
                                   step="0.01"
-                                  placeholder="Enter child price"
+                                  placeholder={t('tour.enter_child_price', 'Enter child price')}
                                   {...field}
                                 />
                               </FormControl>
@@ -973,13 +658,13 @@ export default function CreateTour() {
                           name="infantPrice"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Infant Price</FormLabel>
+                              <FormLabel>{t('tour.infant_price', 'Infant Price')}</FormLabel>
                               <FormControl>
                                 <Input
                                   type="number"
                                   min="0"
                                   step="0.01"
-                                  placeholder="Enter infant price"
+                                  placeholder={t('tour.enter_infant_price', 'Enter infant price')}
                                   {...field}
                                 />
                               </FormControl>
@@ -992,206 +677,35 @@ export default function CreateTour() {
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent value="images" className="space-y-6">
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Plus className="h-5 w-5" />
-                      Images & Media
+                      {t('tour.images_media', 'Images & Media')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div>
-                      <Label className="text-sm font-medium">Main Image</Label>
-                      <FormDescription className="mb-4">
-                        Upload the primary image for your tour
-                      </FormDescription>
-
-                      {!mainImageFile && !form.watch("imageUrl") ? (
-                        <div
-                          className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors cursor-pointer"
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            const files = e.dataTransfer.files;
-                            if (files.length > 0) {
-                              handleMainImageUpload(files[0]);
-                            }
-                          }}
-                          onDragOver={(e) => e.preventDefault()}
-                          onClick={() => {
-                            const input = document.createElement("input");
-                            input.type = "file";
-                            input.accept = "image/*";
-                            input.onchange = (e) => {
-                              const file = (e.target as HTMLInputElement)
-                                .files?.[0];
-                              if (file) {
-                                console.log(
-                                  "Selected file:",
-                                  file.name,
-                                  file.type,
-                                  file.size,
-                                );
-                                handleMainImageUpload(file);
-                              }
-                            };
-                            input.click();
-                          }}
-                        >
-                          {uploadingMain ? (
-                            <Loader2 className="h-8 w-8 mx-auto mb-2 animate-spin" />
-                          ) : (
-                            <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                          )}
-                          <p className="text-gray-600">
-                            {uploadingMain
-                              ? "Uploading..."
-                              : "Click to upload or drag and drop"}
-                          </p>
-                          <p className="text-sm text-gray-400">
-                            PNG, JPG, JPEG up to 10MB
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="relative border rounded-lg p-4 bg-gray-50">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2">
-                              <ImageIcon className="h-4 w-4 text-gray-500" />
-                              <span className="text-sm font-medium">
-                                Main Image
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={clearMainImage}
-                              className="text-red-500 hover:text-red-700"
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </div>
-                          {form.watch("imageUrl") && (
-                            <div className="mt-2">
-                              <img
-                                src={form.watch("imageUrl")}
-                                alt="Main image preview"
-                                className="w-full h-48 object-cover rounded border"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).style.display =
-                                    "none";
-                                }}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <Separator />
-
-                    <div>
-                      <Label className="text-sm font-medium">
-                        Gallery Images
-                      </Label>
-                      <FormDescription className="mb-4">
-                        Upload additional images to showcase your tour
-                      </FormDescription>
-                      t
-                      <div
-                        className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors cursor-pointer mb-4"
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const files = e.dataTransfer.files;
-                          if (files.length > 0) {
-                            handleGalleryUpload(files);
-                          }
-                        }}
-                        onDragOver={(e) => e.preventDefault()}
-                        onClick={() => {
-                          const input = document.createElement("input");
-                          input.type = "file";
-                          input.accept = "image/*";
-                          input.multiple = true;
-                          input.onchange = (e) => {
-                            const files = (e.target as HTMLInputElement).files;
-                            if (files) handleGalleryUpload(files);
-                          };
-                          input.click();
-                        }}
-                      >
-                        {uploadingGallery ? (
-                          <Loader2 className="h-6 w-6 mx-auto mb-2 animate-spin" />
-                        ) : (
-                          <Plus className="h-6 w-6 mx-auto mb-2 text-gray-400" />
-                        )}
-                        <p className="text-gray-600">
-                          {uploadingGallery
-                            ? "Uploading..."
-                            : "Click to upload or drag and drop multiple images"}
-                        </p>
-                        <p className="text-sm text-gray-400">
-                          PNG, JPG, JPEG up to 10MB each
-                        </p>
-                      </div>
-                      {galleryImages.length > 0 && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {galleryImages.map((imageUrl, index) => (
-                            <div
-                              key={index}
-                              className="relative group border rounded-lg overflow-hidden bg-gray-50"
-                            >
-                              <div className="aspect-video relative">
-                                <img
-                                  src={imageUrl}
-                                  alt={`Gallery image ${index + 1}`}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (
-                                      e.target as HTMLImageElement
-                                    ).style.display = "none";
-                                  }}
-                                />
-                                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center">
-                                  <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="sm"
-                                    onClick={() => removeGalleryFile(index)}
-                                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                              <div className="p-2">
-                                <p className="text-xs text-gray-500 truncate">
-                                  Image {index + 1}
-                                </p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {galleryImages.length === 0 && (
-                        <div className="text-center py-8 text-gray-500">
-                          <ImageIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                          <p>No gallery images uploaded yet</p>
-                          <p className="text-sm">
-                            Upload images to create a gallery
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                    <ImageUploader
+                      mainImage={mainImage}
+                      gallery={galleryImages}
+                      onMainImageChange={(url) => {
+                        setMainImage(url);
+                        form.setValue('imageUrl', url);
+                      }}
+                      onGalleryChange={(urls) => {
+                        setGalleryImages(urls);
+                        form.setValue('galleryUrls', urls);
+                      }}
+                      disabled={createTourMutation.isPending}
+                    />
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent value="details" className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Capacity & Details</CardTitle>
+                    <CardTitle>{t('tour.capacity_details', 'Capacity & Details')}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1200,12 +714,12 @@ export default function CreateTour() {
                         name="maxCapacity"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Maximum Capacity</FormLabel>
+                            <FormLabel>{t('tour.max_capacity', 'Maximum Capacity')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="Enter max capacity"
+                                placeholder={t('tour.enter_max_capacity', 'Enter max capacity')}
                                 {...field}
                               />
                             </FormControl>
@@ -1219,12 +733,12 @@ export default function CreateTour() {
                         name="maxGroupSize"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Max Group Size</FormLabel>
+                            <FormLabel>{t('tour.max_group_size', 'Max Group Size')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="Enter max group size"
+                                placeholder={t('tour.enter_max_group_size', 'Enter max group size')}
                                 {...field}
                               />
                             </FormControl>
@@ -1238,12 +752,12 @@ export default function CreateTour() {
                         name="numPassengers"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Number of Passengers</FormLabel>
+                            <FormLabel>{t('tour.number_of_passengers', 'Number of Passengers')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="Enter number of passengers"
+                                placeholder={t('tour.enter_number_of_passengers', 'Enter number of passengers')}
                                 {...field}
                               />
                             </FormControl>
@@ -1259,14 +773,14 @@ export default function CreateTour() {
                         name="rating"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Rating (0-5)</FormLabel>
+                            <FormLabel>{t('tour.rating', 'Rating (0-5)')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="0"
                                 max="5"
                                 step="0.1"
-                                placeholder="Enter rating"
+                                placeholder={t('tour.enter_rating', 'Enter rating')}
                                 {...field}
                               />
                             </FormControl>
@@ -1280,12 +794,12 @@ export default function CreateTour() {
                         name="reviewCount"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Review Count</FormLabel>
+                            <FormLabel>{t('tour.review_count', 'Review Count')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="0"
-                                placeholder="Enter review count"
+                                placeholder={t('tour.enter_review_count', 'Enter review count')}
                                 {...field}
                               />
                             </FormControl>
@@ -1297,11 +811,10 @@ export default function CreateTour() {
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent value="content" className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Itinerary & Inclusions</CardTitle>
+                    <CardTitle>{t('tour.itinerary_inclusions', 'Itinerary & Inclusions')}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <FormField
@@ -1309,10 +822,10 @@ export default function CreateTour() {
                       name="itinerary"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Itinerary</FormLabel>
+                          <FormLabel>{t('tour.itinerary', 'Itinerary')}</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Enter detailed itinerary"
+                              placeholder={t('tour.enter_detailed_itinerary', 'Enter detailed itinerary')}
                               className="min-h-32"
                               {...field}
                             />
@@ -1325,12 +838,12 @@ export default function CreateTour() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <Label className="text-sm font-medium">
-                          Included Items
+                          {t('tour.included_items', 'Included Items')}
                         </Label>
                         <div className="space-y-2">
                           <div className="flex gap-2">
                             <Input
-                              placeholder="Add included item"
+                              placeholder={t('tour.add_included_item', 'Add included item')}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                   e.preventDefault();
@@ -1373,12 +886,12 @@ export default function CreateTour() {
 
                       <div>
                         <Label className="text-sm font-medium">
-                          Excluded Items
+                          {t('tour.excluded_items', 'Excluded Items')}
                         </Label>
                         <div className="space-y-2">
                           <div className="flex gap-2">
                             <Input
-                              placeholder="Add excluded item"
+                              placeholder={t('tour.add_excluded_item', 'Add excluded item')}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                   e.preventDefault();
@@ -1422,13 +935,12 @@ export default function CreateTour() {
                   </CardContent>
                 </Card>
               </TabsContent>
-
               <TabsContent value="arabic" className="space-y-6">
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Languages className="h-5 w-5" />
-                      Arabic Version
+                      {t('tour.arabic_version', 'Arabic Version')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -1444,9 +956,9 @@ export default function CreateTour() {
                             />
                           </FormControl>
                           <div className="space-y-1 leading-none">
-                            <FormLabel>Enable Arabic Version</FormLabel>
+                            <FormLabel>{t('tour.enable_arabic_version', 'Enable Arabic Version')}</FormLabel>
                             <FormDescription>
-                              Create an Arabic version of this tour
+                              {t('tour.create_arabic_version', 'Create an Arabic version of this tour')}
                             </FormDescription>
                           </div>
                         </FormItem>
@@ -1460,10 +972,10 @@ export default function CreateTour() {
                           name="nameAr"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Tour Name (Arabic)</FormLabel>
+                              <FormLabel>{t('tour.tour_name_arabic', 'Tour Name (Arabic)')}</FormLabel>
                               <FormControl>
                                 <Input
-                                  placeholder="أدخل اسم الجولة"
+                                  placeholder={t('tour.enter_tour_name_arabic', 'أدخل اسم الجولة')}
                                   dir="rtl"
                                   {...field}
                                 />
@@ -1478,10 +990,10 @@ export default function CreateTour() {
                           name="descriptionAr"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Description (Arabic)</FormLabel>
+                              <FormLabel>{t('tour.description_arabic', 'Description (Arabic)')}</FormLabel>
                               <FormControl>
                                 <Textarea
-                                  placeholder="أدخل وصف الجولة"
+                                  placeholder={t('tour.enter_tour_description_arabic', 'أدخل وصف الجولة')}
                                   className="min-h-32"
                                   dir="rtl"
                                   {...field}
@@ -1497,10 +1009,10 @@ export default function CreateTour() {
                           name="itineraryAr"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Itinerary (Arabic)</FormLabel>
+                              <FormLabel>{t('tour.itinerary_arabic', 'Itinerary (Arabic)')}</FormLabel>
                               <FormControl>
                                 <Textarea
-                                  placeholder="أدخل برنامج الجولة"
+                                  placeholder={t('tour.enter_tour_itinerary_arabic', 'أدخل برنامج الجولة')}
                                   className="min-h-32"
                                   dir="rtl"
                                   {...field}
@@ -1514,12 +1026,12 @@ export default function CreateTour() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
                             <Label className="text-sm font-medium">
-                              العناصر المشمولة
+                              {t('tour.included_items_arabic', 'العناصر المشمولة')}
                             </Label>
                             <div className="space-y-2">
                               <div className="flex gap-2">
                                 <Input
-                                  placeholder="أضف عنصر مشمول"
+                                  placeholder={t('tour.add_included_item_arabic', 'أضف عنصر مشمول')}
                                   dir="rtl"
                                   onKeyDown={(e) => {
                                     if (e.key === "Enter") {
@@ -1566,12 +1078,12 @@ export default function CreateTour() {
 
                           <div>
                             <Label className="text-sm font-medium">
-                              العناصر غير المشمولة
+                              {t('tour.excluded_items_arabic', 'العناصر غير المشمولة')}
                             </Label>
                             <div className="space-y-2">
                               <div className="flex gap-2">
                                 <Input
-                                  placeholder="أضف عنصر غير مشمول"
+                                  placeholder={t('tour.add_excluded_item_arabic', 'أضف عنصر غير مشمول')}
                                   dir="rtl"
                                   onKeyDown={(e) => {
                                     if (e.key === "Enter") {
@@ -1622,29 +1134,17 @@ export default function CreateTour() {
                 </Card>
               </TabsContent>
             </Tabs>
-
             <Separator />
-
             <div className="flex justify-end space-x-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setLocation("/admin/tours")}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={createTourMutation.isPending}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
+              <Button type="button" variant="outline" onClick={() => setLocation("/admin/tours")}>{t('tour.cancel', 'Cancel')}</Button>
+              <Button type="submit" disabled={createTourMutation.isPending} className="bg-blue-600 hover:bg-blue-700">
                 {createTourMutation.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating Tour...
+                    {t('tour.creating', 'Creating Tour...')}
                   </>
                 ) : (
-                  "Create Tour"
+                  t('tour.create', 'Create Tour')
                 )}
               </Button>
             </div>

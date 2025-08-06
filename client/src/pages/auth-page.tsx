@@ -79,7 +79,7 @@ export default function AuthPage() {
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle className="text-center text-2xl font-bold">
-              Welcome to Sahara Travel
+              Welcome to Egypt Express Travel
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -10,11 +10,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { 
   Users, UserPlus, Shield, Clock, Mail, Phone, MapPin,
   Search, Filter, Download, Eye, Edit, Ban, CheckCircle,
   Star, Calendar, CreditCard, Activity, AlertTriangle,
-  Settings, Lock, Unlock, MoreHorizontal, FileText
+  Settings, Lock, Unlock, MoreHorizontal, FileText, Trash2
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -62,6 +66,29 @@ const statusColors: Record<string, string> = {
   'pending': 'bg-yellow-100 text-yellow-800'
 };
 
+// Form schemas for CRUD operations
+const createUserSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  phoneNumber: z.string().optional(),
+  role: z.enum(["admin", "manager", "agent", "user", "vip"]),
+  status: z.enum(["active", "inactive", "suspended", "pending"]),
+  nationality: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  preferredLanguage: z.string().default("en"),
+  emailNotifications: z.boolean().default(true),
+  smsNotifications: z.boolean().default(false),
+  marketingEmails: z.boolean().default(false),
+});
+
+const updateUserSchema = createUserSchema.partial().omit({ password: true });
+
+type CreateUserFormValues = z.infer<typeof createUserSchema>;
+type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
+
 export default function AdvancedUserManagement() {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
@@ -70,10 +97,39 @@ export default function AdvancedUserManagement() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showUserDialog, setShowUserDialog] = useState(false);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showPermissionsDialog, setShowPermissionsDialog] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [deletingUser, setDeletingUser] = useState<User | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Form hooks for CRUD operations
+  const createForm = useForm<CreateUserFormValues>({
+    resolver: zodResolver(createUserSchema),
+    defaultValues: {
+      username: "",
+      email: "",
+      password: "",
+      firstName: "",
+      lastName: "",
+      phoneNumber: "",
+      role: "user",
+      status: "active",
+      nationality: "",
+      dateOfBirth: "",
+      preferredLanguage: "en",
+      emailNotifications: true,
+      smsNotifications: false,
+      marketingEmails: false,
+    },
+  });
+
+  const updateForm = useForm<UpdateUserFormValues>({
+    resolver: zodResolver(updateUserSchema),
+  });
 
   const { data: users, isLoading } = useQuery<User[]>({
     queryKey: ['/api/admin/users', { search: searchTerm, role: roleFilter, status: statusFilter }],
@@ -98,21 +154,58 @@ export default function AdvancedUserManagement() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async (userData: Partial<User>) => {
+    mutationFn: async (userData: UpdateUserFormValues & { id: number }) => {
       return apiRequest(`/api/admin/users/${userData.id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         body: JSON.stringify(userData)
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
-      toast({ title: "تم تحديث بيانات المستخدم بنجاح" });
-      setShowUserDialog(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users/stats'] });
+      toast({ 
+        title: t('admin.user_updated_success', 'User Updated Successfully'),
+        description: t('admin.user_updated_message', 'The user has been updated successfully.')
+      });
+      setShowEditDialog(false);
+      setEditingUser(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: t('admin.user_update_failed', 'Failed to Update User'),
+        description: error?.message || t('admin.user_update_error', 'An error occurred while updating the user.'),
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      return apiRequest(`/api/admin/users/${userId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users/stats'] });
+      toast({ 
+        title: t('admin.user_deleted_success', 'User Deleted Successfully'),
+        description: t('admin.user_deleted_message', 'The user has been deleted successfully.')
+      });
+      setShowDeleteDialog(false);
+      setDeletingUser(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: t('admin.user_deletion_failed', 'Failed to Delete User'),
+        description: error?.message || t('admin.user_deletion_error', 'An error occurred while deleting the user.'),
+        variant: "destructive"
+      });
     }
   });
 
   const createUserMutation = useMutation({
-    mutationFn: async (userData: Partial<User>) => {
+    mutationFn: async (userData: CreateUserFormValues) => {
       return apiRequest('/api/admin/users', {
         method: 'POST',
         body: JSON.stringify(userData)
@@ -120,8 +213,20 @@ export default function AdvancedUserManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
-      toast({ title: "تم إنشاء المستخدم بنجاح" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users/stats'] });
+      toast({ 
+        title: t('admin.user_created_success', 'User Created Successfully'),
+        description: t('admin.user_created_message', 'The user has been created successfully.')
+      });
       setShowCreateDialog(false);
+      createForm.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: t('admin.user_creation_failed', 'Failed to Create User'),
+        description: error?.message || t('admin.user_creation_error', 'An error occurred while creating the user.'),
+        variant: "destructive"
+      });
     }
   });
 
@@ -149,6 +254,48 @@ export default function AdvancedUserManagement() {
 
   const getUserInitials = (user: User) => {
     return `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || user.username[0].toUpperCase();
+  };
+
+  // Form submission handlers
+  const onCreateUser = (data: CreateUserFormValues) => {
+    createUserMutation.mutate(data);
+  };
+
+  const onUpdateUser = (data: UpdateUserFormValues) => {
+    if (editingUser) {
+      updateUserMutation.mutate({ ...data, id: editingUser.id });
+    }
+  };
+
+  const onDeleteUser = () => {
+    if (deletingUser) {
+      deleteUserMutation.mutate(deletingUser.id);
+    }
+  };
+
+  const handleEditUser = (user: User) => {
+    setEditingUser(user);
+    updateForm.reset({
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phoneNumber: user.phoneNumber,
+      role: user.role,
+      status: user.status,
+      nationality: user.nationality,
+      dateOfBirth: user.dateOfBirth,
+      preferredLanguage: user.preferredLanguage,
+      emailNotifications: user.emailNotifications,
+      smsNotifications: user.smsNotifications,
+      marketingEmails: user.marketingEmails,
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setDeletingUser(user);
+    setShowDeleteDialog(true);
   };
 
   if (isLoading) {
@@ -361,8 +508,17 @@ export default function AdvancedUserManagement() {
                         setSelectedUser(user);
                         setShowUserDialog(true);
                       }}
+                      title={t('admin.view_user', 'View User')}
                     >
                       <Eye className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEditUser(user)}
+                      title={t('admin.edit_user', 'Edit User')}
+                    >
+                      <Edit className="w-4 h-4" />
                     </Button>
                     <Button
                       size="sm"
@@ -371,14 +527,24 @@ export default function AdvancedUserManagement() {
                         setSelectedUser(user);
                         setShowPermissionsDialog(true);
                       }}
+                      title={t('admin.user_permissions', 'User Permissions')}
                     >
                       <Settings className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDeleteUser(user)}
+                      title={t('admin.delete_user', 'Delete User')}
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </Button>
                     {user.status === 'active' ? (
                       <Button
                         size="sm"
                         variant="destructive"
                         onClick={() => suspendUserMutation.mutate({ userId: user.id, reason: 'Manual suspension' })}
+                        title={t('admin.suspend_user', 'Suspend User')}
                       >
                         <Ban className="w-4 h-4" />
                       </Button>
@@ -387,6 +553,7 @@ export default function AdvancedUserManagement() {
                         size="sm"
                         variant="default"
                         onClick={() => updateUserMutation.mutate({ id: user.id, status: 'active' })}
+                        title={t('admin.activate_user', 'Activate User')}
                       >
                         <Unlock className="w-4 h-4" />
                       </Button>
@@ -544,70 +711,311 @@ export default function AdvancedUserManagement() {
 
       {/* Create User Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>t("admin.add_new_user", "Add New User")</DialogTitle>
+            <DialogTitle>{t("admin.add_new_user", "Add New User")}</DialogTitle>
+          </DialogHeader>
+          <Form {...createForm}>
+            <form onSubmit={createForm.handleSubmit(onCreateUser)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={createForm.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.first_name", "First Name")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_first_name", "Enter first name")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.last_name", "Last Name")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_last_name", "Enter last name")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.username", "Username")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_username", "Enter username")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.email", "Email")}</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder={t("admin.enter_email", "Enter email")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.password", "Password")}</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder={t("admin.enter_password", "Enter password")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.phone_number", "Phone Number")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_phone", "Enter phone number")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.role", "Role")}</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={t("admin.select_role", "Select role")} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="user">{t("admin.user", "User")}</SelectItem>
+                          <SelectItem value="agent">{t("admin.agent", "Agent")}</SelectItem>
+                          <SelectItem value="manager">{t("admin.manager", "Manager")}</SelectItem>
+                          <SelectItem value="admin">{t("admin.admin", "Admin")}</SelectItem>
+                          <SelectItem value="vip">{t("admin.vip", "VIP")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.status", "Status")}</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="active">{t("admin.active", "Active")}</SelectItem>
+                          <SelectItem value="inactive">{t("admin.inactive", "Inactive")}</SelectItem>
+                          <SelectItem value="pending">{t("admin.pending", "Pending")}</SelectItem>
+                          <SelectItem value="suspended">{t("admin.suspended", "Suspended")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
+                  {t("admin.cancel", "Cancel")}
+                </Button>
+                <Button type="submit" disabled={createUserMutation.isPending}>
+                  {createUserMutation.isPending ? t("admin.creating", "Creating...") : t("admin.create_user", "Create User")}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit User Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("admin.edit_user", "Edit User")} - {editingUser?.displayName || editingUser?.username}</DialogTitle>
+          </DialogHeader>
+          <Form {...updateForm}>
+            <form onSubmit={updateForm.handleSubmit(onUpdateUser)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={updateForm.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.first_name", "First Name")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_first_name", "Enter first name")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.last_name", "Last Name")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_last_name", "Enter last name")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.username", "Username")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_username", "Enter username")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.email", "Email")}</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder={t("admin.enter_email", "Enter email")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.phone_number", "Phone Number")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("admin.enter_phone", "Enter phone number")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.role", "Role")}</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={t("admin.select_role", "Select role")} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="user">{t("admin.user", "User")}</SelectItem>
+                          <SelectItem value="agent">{t("admin.agent", "Agent")}</SelectItem>
+                          <SelectItem value="manager">{t("admin.manager", "Manager")}</SelectItem>
+                          <SelectItem value="admin">{t("admin.admin", "Admin")}</SelectItem>
+                          <SelectItem value="vip">{t("admin.vip", "VIP")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={updateForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("admin.status", "Status")}</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="active">{t("admin.active", "Active")}</SelectItem>
+                          <SelectItem value="inactive">{t("admin.inactive", "Inactive")}</SelectItem>
+                          <SelectItem value="pending">{t("admin.pending", "Pending")}</SelectItem>
+                          <SelectItem value="suspended">{t("admin.suspended", "Suspended")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button type="button" variant="outline" onClick={() => setShowEditDialog(false)}>
+                  {t("admin.cancel", "Cancel")}
+                </Button>
+                <Button type="submit" disabled={updateUserMutation.isPending}>
+                  {updateUserMutation.isPending ? t("admin.updating", "Updating...") : t("admin.update_user", "Update User")}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete User Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("admin.delete_user", "Delete User")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>الاسم الأول</Label>
-                <Input placeholder="أدخل الاسم الأول" />
-              </div>
-              <div>
-                <Label>الاسم الأخير</Label>
-                <Input placeholder="أدخل الاسم الأخير" />
-              </div>
-              <div>
-                <Label>اسم المستخدم</Label>
-                <Input placeholder="أدخل اسم المستخدم" />
-              </div>
-              <div>
-                <Label>البريد الإلكتروني</Label>
-                <Input type="email" placeholder="أدخل البريد الإلكتروني" />
-              </div>
-              <div>
-                <Label>كلمة المرور</Label>
-                <Input type="password" placeholder="أدخل كلمة المرور" />
-              </div>
-              <div>
-                <Label>رقم الهاتف</Label>
-                <Input placeholder="أدخل رقم الهاتف" />
-              </div>
-              <div>
-                <Label>الدور</Label>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="اختر الدور" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="user">مستخدم عادي</SelectItem>
-                    <SelectItem value="agent">وكيل</SelectItem>
-                    <SelectItem value="manager">مدير مساعد</SelectItem>
-                    <SelectItem value="admin">مدير</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>الحالة</Label>
-                <Select defaultValue="active">
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">نشط</SelectItem>
-                    <SelectItem value="inactive">غير نشط</SelectItem>
-                    <SelectItem value="pending">قيد المراجعة</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+            <p className="text-gray-600">
+              {t("admin.delete_user_confirmation", "Are you sure you want to delete")} <strong>{deletingUser?.displayName || deletingUser?.username}</strong>?
+            </p>
+            <p className="text-sm text-red-600">
+              {t("admin.delete_user_warning", "This action cannot be undone. All user data will be permanently deleted.")}
+            </p>
             <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
-                t("admin.cancel", "Cancel")
+              <Button type="button" variant="outline" onClick={() => setShowDeleteDialog(false)}>
+                {t("admin.cancel", "Cancel")}
               </Button>
-              <Button onClick={() => createUserMutation.mutate({})}>
-                إنشاء المستخدم
+              <Button 
+                type="button" 
+                variant="destructive" 
+                onClick={onDeleteUser}
+                disabled={deleteUserMutation.isPending}
+              >
+                {deleteUserMutation.isPending ? t("admin.deleting", "Deleting...") : t("admin.delete", "Delete")}
               </Button>
             </div>
           </div>

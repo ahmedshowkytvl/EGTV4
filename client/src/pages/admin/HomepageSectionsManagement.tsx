@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ImageUpload } from '@/components/ui/image-upload';
 import { 
   Dialog, 
   DialogContent, 
@@ -175,6 +176,8 @@ const HomepageSectionsManagement: React.FC = () => {
     title: 'Why Choose Egypt Express TVL',
     titleAr: 'لماذا تختار إيجيبت إكسبريس تي في إل'
   });
+
+  const [whyChooseUsImageUrl, setWhyChooseUsImageUrl] = useState('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400&fit=crop');
 
   const [mainFeatures, setMainFeatures] = useState<Array<{
     title: string;
@@ -475,7 +478,7 @@ const HomepageSectionsManagement: React.FC = () => {
       title: sectionHeading.title,
       subtitle: 'Your Trusted Travel Partner',
       description: 'Experience the best of Egypt with our expert guides and premium services. We offer unmatched value and unforgettable memories.',
-      imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400&fit=crop',
+      imageUrl: whyChooseUsImageUrl,
       buttonText: 'Discover More',
       buttonLink: '/about',
       touristsCount: '5000+',
@@ -695,12 +698,10 @@ const HomepageSectionsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="imageUrl">Image URL *</Label>
-                  <Input
-                    id="imageUrl"
+                  <ImageUpload
                     value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    placeholder="Enter image URL"
+                    onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+                    placeholder={t('admin.homepage_sections.image_placeholder', 'Enter image URL or upload image')}
                   />
                 </div>
 
@@ -1235,6 +1236,16 @@ const HomepageSectionsManagement: React.FC = () => {
                     />
                   </div>
                 </div>
+              </Card>
+
+              {/* Section Image */}
+              <Card className="p-4">
+                <h3 className="text-lg font-semibold mb-4">{t('admin.homepage_sections.section_image', 'Section Image')}</h3>
+                <ImageUpload
+                  value={whyChooseUsImageUrl}
+                  onChange={setWhyChooseUsImageUrl}
+                  placeholder={t('admin.homepage_sections.section_image_placeholder', 'Enter image URL or upload image for section')}
+                />
               </Card>
 
               {/* Main Features (3 features, each with 3 sub-features) */}

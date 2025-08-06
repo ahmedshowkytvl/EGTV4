@@ -153,7 +153,7 @@ export default function ContactPage() {
             <div className="bg-gradient-to-r from-primary/80 to-primary p-4 text-white flex justify-between items-center">
               <div className="flex items-center">
                 <MapPin className="h-4 w-4 mr-2" />
-                <span className="font-medium">SAHARA TRAVEL</span>
+                <span className="font-medium">EGYPT EXPRESS TRAVEL</span>
               </div>
               <div className="grid grid-cols-4 gap-1">
                 <div className="w-6 h-6 rounded-sm border-2 border-white/50"></div>
@@ -260,7 +260,7 @@ export default function ContactPage() {
             </div>
             
             <div className="border-t border-dashed border-muted p-4 bg-muted/10 text-center text-sm text-muted-foreground italic">
-              Greetings from Sahara Travel - Your Gateway to Middle Eastern Adventures!
+              Greetings from Egypt Express Travel - Your Gateway to Middle Eastern Adventures!
             </div>
           </div>
         </div>

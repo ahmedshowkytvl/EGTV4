@@ -88,6 +88,7 @@ interface UnifiedTourFormProps {
 }
 
 export function UnifiedTourForm({ mode, tourId, onSuccess, onCancel }: UnifiedTourFormProps) {
+  console.log('UnifiedTourForm rendered. mode:', mode, 'tourId:', tourId);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -159,10 +160,18 @@ export function UnifiedTourForm({ mode, tourId, onSuccess, onCancel }: UnifiedTo
     },
   });
 
+  // عند كل تغيير في النموذج (watch)
+  useEffect(() => {
+    const subscription = form.watch((value, { name, type }) => {
+      console.log('form.watch: value changed', { name, type, value });
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
   // Update form when tour data is loaded in edit mode
   useEffect(() => {
     if (mode === 'edit' && tour) {
-      console.log('Loading tour data into form:', tour);
+      console.log('useEffect: form.reset called. mode:', mode, 'tour:', tour);
       
       // Ensure proper type conversion for numeric fields
       const destinationId = tour.destinationId ? Number(tour.destinationId) : 0;
@@ -240,6 +249,8 @@ export function UnifiedTourForm({ mode, tourId, onSuccess, onCancel }: UnifiedTo
       };
       
       form.reset(formData);
+    } else {
+      console.log('useEffect: NO reset. mode:', mode);
     }
   }, [mode, tour, form]);
 

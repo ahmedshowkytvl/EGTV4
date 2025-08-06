@@ -124,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/user"], userData);
       toast({
         title: "Registration successful",
-        description: `Welcome to Sahara Travel, ${userData.username}!`,
+        description: `Welcome to Egypt Express Travel, ${userData.username}!`,
       });
     },
     onError: (error: Error) => {

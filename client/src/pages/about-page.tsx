@@ -11,7 +11,7 @@ export default function AboutPage() {
     <div className={`container mx-auto px-4 py-12 ${isRTL ? 'font-arabic' : ''}`} dir={isRTL ? 'rtl' : 'ltr'}>
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-6">{t('about.title', 'About Sahara Travel')}</h1>
+          <h1 className="text-4xl font-bold mb-6">{t('about.title', 'About Egypt Express Travel')}</h1>
           <p className="text-xl text-muted-foreground">
             {t('about.subtitle', 'Connecting travelers with the magic and wonder of the Middle East since 2015')}
           </p>
@@ -27,7 +27,7 @@ export default function AboutPage() {
                 <footer className="text-sm mt-2">{t('about.story.quoteAuthor', '— St. Augustine')}</footer>
               </blockquote>
               <p className="mb-6">
-                {t('about.story.paragraph1', 'Sahara Travel was founded with a vision to showcase the rich cultural heritage, breathtaking landscapes, and warm hospitality of the Middle East to the world. What began as a small operation in Cairo has grown into a trusted travel partner for thousands of adventurers seeking authentic experiences.')}
+                {t('about.story.paragraph1', 'Egypt Express Travel was founded with a vision to showcase the rich cultural heritage, breathtaking landscapes, and warm hospitality of the Middle East to the world. What began as a small operation in Cairo has grown into a trusted travel partner for thousands of adventurers seeking authentic experiences.')}
               </p>
               <p>
                 {t('about.story.paragraph2', 'Our team of passionate locals and travel experts work together to create memorable journeys that go beyond the typical tourist trails, connecting you with the heart and soul of each destination.')}

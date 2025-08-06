@@ -2023,11 +2023,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Username already exists' });
       }
 
-      const user = await storage.createUser(userData);
-      
-      // Remove password for security
-      const { password, ...userWithoutPassword } = user;
-      res.status(201).json(userWithoutPassword);
+      // Hash the password before creating the user
+      if (userData.password) {
+        const { scrypt, randomBytes } = await import('crypto');
+        const { promisify } = await import('util');
+        const scryptAsync = promisify(scrypt);
+        
+        const salt = randomBytes(16).toString("hex");
+        const buf = await scryptAsync(userData.password, salt, 64) as Buffer;
+        const hashedPassword = `${buf.toString("hex")}.${salt}`;
+        
+        // Replace password with passwordHash
+        const userDataWithHashedPassword = {
+          ...userData,
+          passwordHash: hashedPassword
+        };
+        
+        // Remove the plain password
+        const { password, ...finalUserData } = userDataWithHashedPassword;
+        
+        const user = await storage.createUser(finalUserData);
+        
+        // Remove password for security
+        const { password: _, ...userWithoutPassword } = user;
+        res.status(201).json(userWithoutPassword);
+      } else {
+        const user = await storage.createUser(userData);
+        
+        // Remove password for security
+        const { password, ...userWithoutPassword } = user;
+        res.status(201).json(userWithoutPassword);
+      }
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid user data', errors: error.errors });
@@ -2062,14 +2088,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const updatedUser = await storage.updateUser(id, userData);
-      if (!updatedUser) {
-        return res.status(404).json({ message: 'User not found' });
-      }
+      // Hash the password if it's being updated
+      if (userData.password) {
+        const { scrypt, randomBytes } = await import('crypto');
+        const { promisify } = await import('util');
+        const scryptAsync = promisify(scrypt);
+        
+        const salt = randomBytes(16).toString("hex");
+        const buf = await scryptAsync(userData.password, salt, 64) as Buffer;
+        const hashedPassword = `${buf.toString("hex")}.${salt}`;
+        
+        // Replace password with passwordHash
+        const userDataWithHashedPassword = {
+          ...userData,
+          passwordHash: hashedPassword
+        };
+        
+        // Remove the plain password
+        const { password, ...finalUserData } = userDataWithHashedPassword;
+        
+        const updatedUser = await storage.updateUser(id, finalUserData);
+        if (!updatedUser) {
+          return res.status(404).json({ message: 'User not found' });
+        }
 
-      // Remove password for security
-      const { password, ...userWithoutPassword } = updatedUser;
-      res.json(userWithoutPassword);
+        // Remove password for security
+        const { password: _, ...userWithoutPassword } = updatedUser;
+        res.json(userWithoutPassword);
+      } else {
+        const updatedUser = await storage.updateUser(id, userData);
+        if (!updatedUser) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Remove password for security
+        const { password, ...userWithoutPassword } = updatedUser;
+        res.json(userWithoutPassword);
+      }
     } catch (error) {
       console.error('Error updating user:', error);
       res.status(500).json({ message: 'Failed to update user' });

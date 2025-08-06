@@ -22,6 +22,7 @@ import { FormRequiredFieldsNote } from "./FormRequiredFieldsNote";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { ImageUploader } from '@/components/ui/image-uploader';
 
 const tourSchema = z.object({
   name: z.string().min(3, { message: "Name must be at least 3 characters" }),
@@ -69,8 +70,8 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
   const [, setLocation] = useLocation();
   const [newInclusion, setNewInclusion] = useState("");
   const [newExclusion, setNewExclusion] = useState("");
-  const [images, setImages] = useState<any[]>([]);
-  const [galleryImages, setGalleryImages] = useState<any[]>([]);
+  const [mainImage, setMainImage] = useState<string>("");
+  const [gallery, setGallery] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // All hooks defined consistently at the top
@@ -166,128 +167,11 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
   const tourMutation = useMutation({
     mutationFn: async (data: any) => {
       setIsSubmitting(true);
-      
-      let imageUrl = "";
-      const mainImage = images.find(img => img.isMain && img.file);
-      
-      if (mainImage?.file) {
-        const formData = new FormData();
-        formData.append('image', mainImage.file);
-        
-        try {
-          const uploadResponse = await fetch('/api/upload/image', {
-            method: 'POST',
-            body: formData,
-          });
-          
-          const responseText = await uploadResponse.text();
-          
-          if (!uploadResponse.ok) {
-            throw new Error('Failed to upload main image');
-          }
-          
-          const uploadResult = JSON.parse(responseText);
-          imageUrl = uploadResult.url;
-          console.log('Main image upload successful:', { uploadResult, imageUrl });
-          
-          // Immediately update the preview with the new uploaded image
-          setImages(prev => {
-            const filtered = prev.filter(img => !img.isMain);
-            return [...filtered, {
-              id: `uploaded-main-${Date.now()}`,
-              preview: formatImageUrl(imageUrl),
-              isMain: true,
-              file: null
-            }];
-          });
-        } catch (error) {
-          throw new Error('Failed to upload image');
-        }
-      }
-      
-      let galleryUrls: string[] = [];
-      
-      if (galleryImages.length > 0) {
-        const galleryUploadPromises = galleryImages
-          .filter(img => img.file)
-          .map(async (img) => {
-            if (!img.file) return null;
-            
-            const formData = new FormData();
-            formData.append('image', img.file);
-            
-            try {
-              const uploadResponse = await fetch('/api/upload/image', {
-                method: 'POST',
-                body: formData,
-              });
-              
-              const responseText = await uploadResponse.text();
-              
-              if (!uploadResponse.ok) {
-                throw new Error('Failed to upload gallery image');
-              }
-              
-              const uploadResult = JSON.parse(responseText);
-              return uploadResult.url;
-            } catch (error) {
-              return null;
-            }
-          });
-        
-        const uploadedUrls = await Promise.all(galleryUploadPromises);
-        galleryUrls = uploadedUrls.filter(Boolean) as string[];
-      }
-      
-      // Get existing URLs only if they're proper server URLs (not blob URLs)
-      const getCleanUrl = (url: string) => {
-        if (!url || url.includes('blob:')) return '';
-        // Fix double /uploads paths
-        if (url.includes('/uploads/public/uploads/')) {
-          return url.replace('/uploads/public/uploads/', '/uploads/');
-        }
-        if (url.includes('/public/uploads/')) {
-          return url.replace('/public/uploads/', '/uploads/');
-        }
-        return url.startsWith('/uploads') ? url : '';
-      };
-
-      const existingImageUrl = getCleanUrl(existingTour?.imageUrl || existingTour?.image_url || '');
-      
-      // Get existing images that are still present in the current images state (not deleted by user)
-      const currentExistingImages = images
-        .filter(img => !img.file && !img.isMain && img.preview.startsWith('/uploads'))
-        .map(img => getCleanUrl(img.preview))
-        .filter(Boolean);
-
-      // Also get existing gallery images from the separate gallery state
-      const currentExistingGalleryImages = galleryImages
-        .filter(img => !img.file && img.preview.startsWith('/uploads'))
-        .map(img => getCleanUrl(img.preview))
-        .filter(Boolean);
-
-      // Combine all existing images with newly uploaded ones
-      const allExistingImages = [...currentExistingImages, ...currentExistingGalleryImages];
-      const combinedGalleryUrls = [...allExistingImages, ...galleryUrls].filter(Boolean);
-      
-      // Ensure clean URLs in final data
-      const cleanImageUrl = imageUrl || existingImageUrl;
-      const cleanGalleryUrls = combinedGalleryUrls;
-      
-      console.log('Final image data:', { 
-        newImageUrl: imageUrl, 
-        existingImageUrl, 
-        finalImageUrl: cleanImageUrl,
-        newGalleryCount: galleryUrls.length,
-        existingGalleryCount: allExistingImages.length,
-        totalGalleryCount: cleanGalleryUrls.length,
-        combinedGallery: cleanGalleryUrls
-      });
 
       const finalData = {
         ...data,
-        imageUrl: cleanImageUrl,
-        galleryUrls: cleanGalleryUrls,
+        imageUrl: mainImage,
+        galleryUrls: gallery,
         date: data.startDate.toISOString(),
         endDate: data.endDate.toISOString(),
         price: Math.round(data.price * 100), // Convert EGP to cents
@@ -322,17 +206,20 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
       return await response.json();
     },
     onSuccess: (response) => {
+      // Only invalidate queries if we're not in edit mode to prevent form reset
+      if (!isEditMode) {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/tours'] });
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/tours/${tourId}`] });
+        setLocation('/admin/tours');
+      } else {
+        // In edit mode, just update the cache without invalidating to prevent form reset
+        queryClient.setQueryData(['/api/tours', tourId], response);
+        queryClient.setQueryData(['/api/admin/tours', tourId], response);
+      }
       
       toast({
         title: t(isEditMode ? 'tour_updated' : 'tour_created'),
         description: t(isEditMode ? 'tour_updated_successfully' : 'tour_created_successfully'),
       });
-      
-      if (!isEditMode) {
-        setLocation('/admin/tours');
-      }
     },
     onError: (error: Error) => {
       toast({
@@ -365,7 +252,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
   };
 
   useEffect(() => {
-    if (existingTour && isEditMode) {
+    if (existingTour && isEditMode && !isSubmitting) {
       console.log('Loading existing tour data:', { 
         tourId, 
         imageUrl: existingTour.imageUrl || existingTour.image_url,
@@ -393,58 +280,27 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
         categoryId: existingTour.category_id || existingTour.categoryId || null,
       });
 
-      // Initialize images array
-      let allImages: any[] = [];
-      
-      // Load main image
+      // Initialize images array only if not already set
+      if (mainImage === "") {
       const mainImageUrl = existingTour.image_url || existingTour.imageUrl;
       if (mainImageUrl && mainImageUrl !== '' && !mainImageUrl.includes('blob:')) {
-        const formattedUrl = formatImageUrl(mainImageUrl);
-        console.log('Setting existing main image:', { original: mainImageUrl, formatted: formattedUrl });
-        allImages.push({
-          id: 'main-existing',
-          preview: formattedUrl,
-          isMain: true,
-          file: null
-        });
-      } else {
-        console.log('No main image found for tour');
+          setMainImage(formatImageUrl(mainImageUrl));
+        }
       }
 
-      // Load gallery images
-      const galleryUrls = existingTour.gallery_urls || existingTour.galleryUrls || [];
-      if (Array.isArray(galleryUrls) && galleryUrls.length > 0) {
-        const validGalleryUrls = galleryUrls.filter((url: string) => 
+      if (gallery.length === 0) {
+        const existingGalleryUrls = existingTour.gallery_urls || existingTour.galleryUrls || [];
+        const validGalleryUrls = existingGalleryUrls.filter((url: string) => 
           url && 
           url !== '' && 
           !url.includes('blob:') && 
           (url.includes('/uploads') || url.startsWith('http'))
         );
-        
-        console.log('Found gallery URLs:', { total: galleryUrls.length, valid: validGalleryUrls.length, urls: validGalleryUrls });
-        
-        const galleryImgs = validGalleryUrls.map((url: string, index: number) => ({
-          id: `gallery-existing-${index}`,
-          preview: formatImageUrl(url),
-          file: null,
-          isMain: false
-        }));
-        
-        allImages.push(...galleryImgs);
-        console.log('Added gallery images:', galleryImgs);
-        console.log('Total images to set:', allImages.length);
-      } else {
-        console.log('No gallery URLs found or invalid format');
+        setGallery(validGalleryUrls.map(formatImageUrl));
       }
-      
-      // Set all images at once
-      console.log('Setting all images:', allImages);
-      setImages(allImages);
-      
-      // Clear gallery images state since we're using unified state
-      setGalleryImages([]);
+      }
     }
-  }, [existingTour, isEditMode, form]);
+  }, [existingTour, isEditMode, form, mainImage, gallery.length]);
 
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
@@ -462,61 +318,6 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
     
     return () => subscription.unsubscribe();
   }, [form]);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const id = `main-${Date.now()}`;
-      const preview = URL.createObjectURL(file);
-      
-      // Clear any existing main images and add the new one
-      setImages(prev => [
-        ...prev.filter(img => !img.isMain),
-        { id, file, preview, isMain: true }
-      ]);
-      
-      console.log('New main image uploaded:', { id, preview, fileName: file.name });
-    }
-  };
-
-  const handleGalleryImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const files = Array.from(e.target.files);
-      
-      const newGalleryImages = files.map((file, index) => {
-        const id = `gallery-new-${Date.now()}-${index}`;
-        const preview = URL.createObjectURL(file);
-        console.log('New gallery image uploaded:', { id, preview, fileName: file.name });
-        return { id, file, preview };
-      });
-      
-      setGalleryImages(prev => [...prev, ...newGalleryImages]);
-    }
-  };
-
-  const handleRemoveGalleryImage = (id: string) => {
-    const imageToRemove = galleryImages.find(img => img.id === id);
-    console.log('Removing gallery image:', { id, imageToRemove });
-    
-    setGalleryImages(prev => prev.filter(img => img.id !== id));
-    
-    // If it's a blob URL, revoke it to free memory
-    if (imageToRemove?.preview && imageToRemove.preview.startsWith('blob:')) {
-      URL.revokeObjectURL(imageToRemove.preview);
-    }
-  };
-
-  const handleRemoveImage = (id: string) => {
-    const imageToRemove = images.find(img => img.id === id);
-    console.log('Removing main/gallery image:', { id, imageToRemove });
-    
-    setImages(prev => prev.filter(img => img.id !== id));
-    
-    // If it's a blob URL, revoke it to free memory
-    if (imageToRemove?.preview && imageToRemove.preview.startsWith('blob:')) {
-      URL.revokeObjectURL(imageToRemove.preview);
-    }
-  };
 
   const handleAddInclusion = () => {
     if (newInclusion.trim()) {
@@ -700,7 +501,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                           onCheckedChange={field.onChange}
                         />
                         <Label htmlFor="featured" className="text-sm font-medium">
-                          رحلة مميزة
+                          Featured Tour
                         </Label>
                       </div>
                     )}
@@ -717,7 +518,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                           onCheckedChange={field.onChange}
                         />
                         <Label htmlFor="active" className="text-sm font-medium">
-                          {field.value ? "نشط" : "غير نشط"}
+                          {field.value ? "Active" : "Inactive"}
                         </Label>
                       </div>
                     )}
@@ -736,7 +537,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                           onCheckedChange={(checked) => field.onChange(checked ? "active" : "inactive")}
                         />
                         <Label htmlFor="status" className="text-sm font-medium">
-                          {field.value === "active" ? "نشط" : "غير نشط"}
+                          {field.value === "active" ? "Active" : "Inactive"}
                         </Label>
                       </div>
                     )}
@@ -831,7 +632,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                   render={({ field, fieldState: { error } }) => (
                     <div>
                       <Label htmlFor="price" className="text-sm font-medium">
-                        السعر ($) <span className="text-red-500">*</span>
+                        Price ($) <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="price"
@@ -858,7 +659,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                   render={({ field, fieldState: { error } }) => (
                     <div>
                       <Label className="text-sm font-medium">
-                        نوع المدة <span className="text-red-500">*</span>
+                        Duration Type <span className="text-red-500">*</span>
                       </Label>
                       <div className="flex items-center space-x-6 mt-2">
                         <div className="flex items-center space-x-2">
@@ -872,7 +673,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                           />
                           <Label htmlFor="duration-days" className="text-sm font-medium">
-                            أيام
+                            Days
                           </Label>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -886,7 +687,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                           />
                           <Label htmlFor="duration-hours" className="text-sm font-medium">
-                            ساعات
+                            Hours
                           </Label>
                         </div>
                       </div>
@@ -903,7 +704,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                   render={({ field, fieldState: { error } }) => (
                     <div>
                       <Label htmlFor="duration" className="text-sm font-medium">
-                        المدة ({form.watch('durationType') === 'hours' ? 'ساعات' : 'أيام'}) <span className="text-red-500">*</span>
+                        Duration ({form.watch('durationType') === 'hours' ? 'Hours' : 'Days'}) <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="duration"
@@ -927,7 +728,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
                   render={({ field, fieldState: { error } }) => (
                     <div>
                       <Label htmlFor="numPassengers" className="text-sm font-medium">
-                        عدد المسافرين <span className="text-red-500">*</span>
+                        Number of Passengers <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="numPassengers"
@@ -955,7 +756,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
               render={({ field, fieldState: { error } }) => (
                 <div>
                   <Label htmlFor="itinerary" className="text-sm font-medium">
-                    برنامج الرحلة التفصيلي <span className="text-red-500">*</span>
+                    Detailed Itinerary <span className="text-red-500">*</span>
                   </Label>
                   <Textarea
                     id="itinerary"
@@ -1029,140 +830,13 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
           </TabsContent>
 
           <TabsContent value="media" className="space-y-4 pt-4">
-            <div>
-              <Label className="text-sm font-medium">الصورة الرئيسية للرحلة</Label>
-              <div className="mt-2">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  id="main-image-upload"
-                />
-                <Label htmlFor="main-image-upload" className="cursor-pointer">
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400">
-                    <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-sm text-gray-600">انقر لرفع الصورة الرئيسية</p>
-                  </div>
-                </Label>
-                {images.find(img => img.isMain) && (
-                  <div className="mt-4 relative">
-                    <img
-                      src={images.find(img => img.isMain)?.preview}
-                      alt="Main tour image"
-                      className="w-32 h-32 object-cover rounded-lg"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        console.error('Failed to load main image:', target.src);
-                        target.src = '/api/placeholder/150/150';
-                      }}
-                      onLoad={() => console.log('Main image loaded successfully')}
-                    />
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-1 right-1 h-6 w-6 p-0"
-                      onClick={() => {
-                        const mainImage = images.find(img => img.isMain);
-                        if (mainImage) {
-                          handleRemoveImage(mainImage.id);
-                        }
-                      }}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                )}
-                
-                {/* Show current images count for debugging */}
-                {images.length > 0 && (
-                  <div className="mt-2 text-sm text-gray-500">
-                    Current images: {images.length} (Main: {images.filter(img => img.isMain).length}, Gallery: {images.filter(img => !img.isMain).length})
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-sm font-medium">معرض الصور</Label>
-              <div className="mt-2">
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleGalleryImageUpload}
-                  className="hidden"
-                  id="gallery-images-upload"
-                />
-                <Label htmlFor="gallery-images-upload" className="cursor-pointer">
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400">
-                    <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-sm text-gray-600">انقر لرفع صور معرض الصور</p>
-                  </div>
-                </Label>
-                {/* Show gallery images from both states */}
-                {(galleryImages.length > 0 || images.filter(img => !img.isMain).length > 0) && (
-                  <div className="mt-4">
-                    <div className="text-sm text-gray-600 mb-2">
-                      Gallery Images ({galleryImages.length + images.filter(img => !img.isMain).length})
-                    </div>
-                    <div className="grid grid-cols-4 gap-4">
-                      {/* Display new gallery images from galleryImages state */}
-                      {galleryImages.map((image) => (
-                        <div key={image.id} className="relative">
-                          <img
-                            src={image.preview}
-                            alt="Gallery image"
-                            className="w-full h-24 object-cover rounded-lg"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              console.error('Failed to load gallery image:', target.src);
-                            }}
-                            onLoad={() => console.log('Gallery image loaded successfully:', image.preview)}
-                          />
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            className="absolute top-1 right-1 h-6 w-6 p-0"
-                            onClick={() => handleRemoveGalleryImage(image.id)}
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ))}
-                      {/* Display existing gallery images from unified images state */}
-                      {images.filter(img => !img.isMain).map((image) => (
-                        <div key={image.id} className="relative">
-                          <img
-                            src={image.preview}
-                            alt="Gallery image"
-                            className="w-full h-24 object-cover rounded-lg"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              console.error('Failed to load gallery image:', target.src);
-                            }}
-                            onLoad={() => console.log('Gallery image loaded successfully:', image.preview)}
-                          />
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            className="absolute top-1 right-1 h-6 w-6 p-0"
-                            onClick={() => handleRemoveImage(image.id)}
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <ImageUploader
+              mainImage={mainImage}
+              gallery={gallery}
+              onMainImageChange={setMainImage}
+              onGalleryChange={setGallery}
+              disabled={isSubmitting}
+            />
           </TabsContent>
         </Tabs>
 
@@ -1172,7 +846,7 @@ export function TourCreatorForm({ tourId }: TourCreatorFormProps) {
             variant="outline"
             onClick={() => setLocation('/admin/tours')}
           >
-            إلغاء
+            Cancel
           </Button>
           <Button
             type="submit"
